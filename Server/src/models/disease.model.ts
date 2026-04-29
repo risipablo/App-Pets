@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { IDisease } from "../types/disease";
+import { IDisease } from "../types/disease.type";
 
 const DiseaseSchema = new Schema<IDisease>({
     petId: { type: Schema.Types.ObjectId, ref: 'Pet', required: true },
