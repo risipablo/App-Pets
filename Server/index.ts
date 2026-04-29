@@ -4,6 +4,8 @@ import bodyParser from "body-parser";
 import dotenv from 'dotenv';
 import connectDB from './src/config/database'
 import petRouter from './src/routes/pet.routes'
+import validateRouter from "./src/routes/validate.routes"
+import authRouter from "./src/routes/auth.routes"
 
 dotenv.config();
 
@@ -25,6 +27,8 @@ const corsOptions = {
 app.use(cors(corsOptions));
 
 app.use('/api', petRouter)
+app.use('/api/auth', authRouter)
+app.use('/api/auth', validateRouter)
 
 const port = process.env.PORT || 3001;
 app.listen(port, () => {

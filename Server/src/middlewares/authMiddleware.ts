@@ -10,7 +10,7 @@ interface IUserRequest extends Request{
 }
 
 
-export const protec = async(req:IUserRequest,res:Response,next:NextFunction)=>{
+export const protect = async(req:IUserRequest,res:Response,next:NextFunction)=>{
 
     let token
 

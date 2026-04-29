@@ -7,9 +7,9 @@ export interface IUser{
     role: 'admin' | 'user';
     phone?: string;
     country?: string;
-    avatarUrl: string | null;
-    avatarPublicId:string | null
-    createdAt: Date;
-    updatedAt: Date;
-    
+    avatarUrl?: string | null;
+    avatarPublicId?:string | null
+    createdAt?: Date;
+    updatedAt?: Date;
+    comparePassword(candidatePassword:string): Promise<boolean>
 }
