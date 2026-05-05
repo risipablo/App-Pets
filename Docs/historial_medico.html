@@ -1,0 +1,152 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.pg{background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);padding:20px;font-family:var(--font-sans);}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.topbar h2{font-size:16px;font-weight:500;color:var(--color-text-primary);}
+.topbar-right{display:flex;gap:8px;align-items:center;}
+.btn{padding:6px 14px;font-size:12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-primary);}
+.btn-g{background:#1D9E75;color:white;border-color:#1D9E75;}
+.tabs{display:flex;gap:2px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px;margin-bottom:18px;width:fit-content;}
+.tab{padding:6px 16px;font-size:12px;border-radius:6px;cursor:pointer;color:var(--color-text-secondary);}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary);}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px;}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.row:last-child{border-bottom:none;}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.dot-g{background:#1D9E75;}
+.dot-a{background:#EF9F27;}
+.dot-r{background:#E24B4A;}
+.info{flex:1;}
+.name{font-size:13px;color:var(--color-text-primary);}
+.sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.badge{font-size:10px;padding:3px 8px;border-radius:10px;white-space:nowrap;}
+.bg{background:#E1F5EE;color:#085041;}
+.ba{background:#FAEEDA;color:#412402;}
+.br{background:#FCEBEB;color:#501313;}
+.bp{background:#EEEDFE;color:#26215C;}
+.date-col{text-align:right;}
+.date-val{font-size:12px;color:var(--color-text-primary);}
+.date-lbl{font-size:10px;color:var(--color-text-secondary);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;}
+.stat-l{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;}
+.stat-v{font-size:18px;font-weight:500;color:var(--color-text-primary);}
+</style>
+
+<div class="pg">
+  <div class="topbar">
+    <h2>Historial médico — Max</h2>
+    <div class="topbar-right">
+      <button class="btn">Exportar PDF</button>
+      <button class="btn btn-g">+ Agregar</button>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:18px;">
+    <div class="stat"><div class="stat-l">Vacunas al día</div><div class="stat-v" style="color:#1D9E75;">3 / 4</div></div>
+    <div class="stat"><div class="stat-l">Próximo vencimiento</div><div class="stat-v" style="font-size:14px;margin-top:2px;">Antirrábica — 5 abr</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">Vacunas</div>
+    <div class="tab">Antiparasitarios</div>
+    <div class="tab">Pipetas</div>
+    <div class="tab">Pastillas</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Vacunas registradas</span>
+      <span style="font-size:11px;color:var(--color-text-secondary);">4 registros</span>
+    </div>
+
+    <div class="row">
+      <div class="dot dot-r"></div>
+      <div class="info">
+        <div class="name">Antirrábica</div>
+        <div class="sub">Veterinaria San Martín · Dr. López</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Recibida</div>
+        <div class="date-val">5 abr 2024</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Próxima dosis</div>
+        <div class="date-val">5 abr 2025</div>
+      </div>
+      <span class="badge br">Vence pronto</span>
+    </div>
+
+    <div class="row">
+      <div class="dot dot-a"></div>
+      <div class="info">
+        <div class="name">Quíntuple</div>
+        <div class="sub">Veterinaria San Martín · Dr. López</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Recibida</div>
+        <div class="date-val">20 ene 2025</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Próxima dosis</div>
+        <div class="date-val">ene 2026</div>
+      </div>
+      <span class="badge bg">Al día</span>
+    </div>
+
+    <div class="row">
+      <div class="dot dot-g"></div>
+      <div class="info">
+        <div class="name">Bordetella</div>
+        <div class="sub">PetSalud Clínica · Dra. Gómez</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Recibida</div>
+        <div class="date-val">10 feb 2025</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Próxima dosis</div>
+        <div class="date-val">feb 2026</div>
+      </div>
+      <span class="badge bg">Al día</span>
+    </div>
+
+    <div class="row">
+      <div class="dot dot-g"></div>
+      <div class="info">
+        <div class="name">Leptospirosis</div>
+        <div class="sub">Veterinaria San Martín · Dr. López</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Recibida</div>
+        <div class="date-val">20 ene 2025</div>
+      </div>
+      <div class="date-col" style="margin-right:12px;">
+        <div class="date-lbl">Próxima dosis</div>
+        <div class="date-val">ene 2026</div>
+      </div>
+      <span class="badge bg">Al día</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">Antiparasitarios</span><span style="font-size:11px;color:var(--color-text-secondary);">2 registros</span></div>
+    <div class="row">
+      <div class="dot dot-g"></div>
+      <div class="info"><div class="name">Nexgard Spectra</div><div class="sub">Pastilla mensual</div></div>
+      <div class="date-col" style="margin-right:12px;"><div class="date-lbl">Recibida</div><div class="date-val">10 mar 2025</div></div>
+      <div class="date-col" style="margin-right:12px;"><div class="date-lbl">Próxima</div><div class="date-val">10 abr 2025</div></div>
+      <span class="badge ba">Próxima</span>
+    </div>
+    <div class="row">
+      <div class="dot dot-g"></div>
+      <div class="info"><div class="name">Milbemax</div><div class="sub">Desparasitación interna</div></div>
+      <div class="date-col" style="margin-right:12px;"><div class="date-lbl">Recibida</div><div class="date-val">1 ene 2025</div></div>
+      <div class="date-col" style="margin-right:12px;"><div class="date-lbl">Próxima</div><div class="date-val">1 jul 2025</div></div>
+      <span class="badge bg">Al día</span>
+    </div>
+  </div>
+</div>

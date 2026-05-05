@@ -1,0 +1,131 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.pg{background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);padding:20px;font-family:var(--font-sans);}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.topbar h2{font-size:16px;font-weight:500;color:var(--color-text-primary);}
+.btn{padding:6px 14px;font-size:12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-primary);}
+.btn-g{background:#1D9E75;color:white;border-color:#1D9E75;}
+.map-placeholder{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;position:relative;overflow:hidden;}
+.map-grid{position:absolute;inset:0;opacity:0.15;}
+.map-label{font-size:12px;color:var(--color-text-tertiary);z-index:1;}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:2;}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:2px solid white;}
+.pin-lbl{font-size:9px;padding:2px 5px;border-radius:4px;color:white;margin-top:2px;white-space:nowrap;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;}
+.place-item{display:flex;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);align-items:flex-start;}
+.place-item:last-child{border-bottom:none;}
+.place-icon{width:32px;height:32px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.place-info{flex:1;}
+.place-name{font-size:13px;color:var(--color-text-primary);font-weight:500;}
+.place-addr{font-size:11px;color:var(--color-text-secondary);margin-top:1px;}
+.place-date{font-size:11px;color:var(--color-text-tertiary);margin-top:3px;}
+.badge{font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap;margin-top:4px;display:inline-block;}
+.bg{background:#E1F5EE;color:#085041;}
+.bb{background:#E6F1FB;color:#042C53;}
+.ba{background:#FAEEDA;color:#412402;}
+</style>
+
+<div class="pg">
+  <div class="topbar">
+    <h2>Lugares frecuentes — Max</h2>
+    <button class="btn btn-g">+ Agregar lugar</button>
+  </div>
+
+  <div class="map-placeholder">
+    <svg class="map-grid" viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M 30 0 L 0 0 0 30" fill="none" stroke="currentColor" stroke-width="0.5"/></pattern></defs>
+      <rect width="600" height="180" fill="url(#g)"/>
+    </svg>
+    <div class="map-pin" style="left:28%;top:30%;">
+      <div class="pin-dot" style="background:#1D9E75;"></div>
+      <div class="pin-lbl" style="background:#1D9E75;">Vet. San Martín</div>
+    </div>
+    <div class="map-pin" style="left:55%;top:50%;">
+      <div class="pin-dot" style="background:#378ADD;"></div>
+      <div class="pin-lbl" style="background:#378ADD;">PetShop Central</div>
+    </div>
+    <div class="map-pin" style="left:70%;top:25%;">
+      <div class="pin-dot" style="background:#EF9F27;"></div>
+      <div class="pin-lbl" style="background:#EF9F27;">PetSalud Clínica</div>
+    </div>
+    <div class="map-label" style="position:absolute;bottom:10px;right:14px;">Vista general</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Veterinarias</div>
+      <div class="place-item">
+        <div class="place-icon" style="background:#E1F5EE;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="1.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="place-info">
+          <div class="place-name">Veterinaria San Martín</div>
+          <div class="place-addr">Av. San Martín 452, Cipolletti</div>
+          <div class="place-date">Última visita: 15 mar 2025</div>
+          <span class="badge bg">Clínica principal</span>
+        </div>
+      </div>
+      <div class="place-item">
+        <div class="place-icon" style="background:#E1F5EE;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="1.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="place-info">
+          <div class="place-name">PetSalud Clínica</div>
+          <div class="place-addr">Roca 1240, Neuquén</div>
+          <div class="place-date">Última visita: 10 feb 2025</div>
+          <span class="badge bg">Especialista</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Petshops</div>
+      <div class="place-item">
+        <div class="place-icon" style="background:#E6F1FB;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#378ADD" stroke-width="1.5"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        </div>
+        <div class="place-info">
+          <div class="place-name">PetShop Central</div>
+          <div class="place-addr">Belgrano 870, Cipolletti</div>
+          <div class="place-date">Última visita: 5 mar 2025</div>
+          <span class="badge bb">Alimento y accesorios</span>
+        </div>
+      </div>
+      <div class="place-item">
+        <div class="place-icon" style="background:#E6F1FB;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#378ADD" stroke-width="1.5"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        </div>
+        <div class="place-info">
+          <div class="place-name">MascotaFeliz</div>
+          <div class="place-addr">Mitre 234, Cipolletti</div>
+          <div class="place-date">Última visita: 20 ene 2025</div>
+          <span class="badge bb">Baño y peluquería</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Últimas visitas</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div class="place-item">
+        <div style="width:36px;text-align:center;flex-shrink:0;"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">15</div><div style="font-size:10px;color:var(--color-text-secondary);">mar</div></div>
+        <div class="place-info"><div class="place-name">Veterinaria San Martín</div><div class="place-addr">Consulta de rutina + antiparasitario</div></div>
+        <span class="badge bg">Veterinaria</span>
+      </div>
+      <div class="place-item">
+        <div style="width:36px;text-align:center;flex-shrink:0;"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">5</div><div style="font-size:10px;color:var(--color-text-secondary);">mar</div></div>
+        <div class="place-info"><div class="place-name">PetShop Central</div><div class="place-addr">Compra de alimento Royal Canin 15kg</div></div>
+        <span class="badge bb">Petshop</span>
+      </div>
+      <div class="place-item">
+        <div style="width:36px;text-align:center;flex-shrink:0;"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">10</div><div style="font-size:10px;color:var(--color-text-secondary);">feb</div></div>
+        <div class="place-info"><div class="place-name">PetSalud Clínica</div><div class="place-addr">Bordetella + revisión dental</div></div>
+        <span class="badge bg">Veterinaria</span>
+      </div>
+    </div>
+  </div>
+</div>
