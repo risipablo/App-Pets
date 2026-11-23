@@ -1,0 +1,7 @@
+User ──< Pet
+        │
+        ├──< Enfermedad
+        ├──< Historial
+        ├──< Alimentacion
+        ├──< Archivo
+        └──< Gasto

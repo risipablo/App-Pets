@@ -1,0 +1,384 @@
+/* Poppins en el formulario (input, select y button no heredan la fuente) */
+.btn-add-pet,
+.pet-modal-content,
+.pet-modal-content input,
+.pet-modal-content select,
+.pet-modal-content button {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ── Botón abrir modal ── */
+.btn-add-pet {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid #1D9E75;
+    background: #1D9E75;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.btn-add-pet:hover:not(:disabled) {
+    background: #178a63;
+    box-shadow: 0 2px 10px rgba(29, 158, 117, 0.3);
+}
+
+.btn-add-pet:disabled {
+    background: #a7d9c8;
+    border-color: #e5e7eb;
+    cursor: not-allowed;
+}
+
+/* ── Overlay ── */
+.pet-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 16px;
+}
+
+/* ── Modal ── */
+.pet-modal-content {
+    background: #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+
+.pet-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 1;
+}
+
+.pet-modal-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #E1F5EE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pet-modal-header-emoji {
+    font-size: 20px;
+}
+
+.pet-modal-header h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+}
+
+.pet-modal-header h5 {
+    font-size: 12px;
+    font-weight: 400;
+    color: #6b7280;
+    margin: 2px 0 0;
+}
+
+.pet-modal-close {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 6px;
+    transition: background-color 0.15s;
+}
+
+.pet-modal-close:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+.pet-modal-body {
+    padding: 20px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ── Avatar upload ── */
+.pet-avatar-upload {
+    display: flex;
+    justify-content: center;
+}
+
+.pet-avatar-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #E1F5EE;
+    border: 2px dashed #5DCAA5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    color: #1D9E75;
+    transition: background-color 0.2s;
+}
+
+.pet-avatar-circle:hover {
+    background: #c8ede1;
+}
+
+.pet-avatar-circle span {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+/* ── Títulos de sección y grupos ── */
+.pet-section-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #9ca3af;
+    margin: 0;
+}
+
+.pet-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pet-form-group label {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.pet-form-group label.pet-section-title {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.pet-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* ── Inputs y select ── */
+.pet-input,
+.pet-form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    font-size: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1f2937;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.pet-input:focus,
+.pet-form-group select:focus {
+    border-color: #1D9E75;
+    box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.15);
+}
+
+/* Flecha del select (appearance: none la quita) */
+.pet-form-group select {
+    padding-right: 34px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23655B50' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+.pet-input-hint {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.pet-type-row {
+    display: flex;
+    gap: 10px;
+}
+
+.pet-type-row select {
+    flex: 1;
+}
+
+/* ── Toggle (sexo / castrado) ── */
+.pet-toggle-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pet-toggle-btn {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 14px;
+    color: #6b7280;
+    text-align: center;
+    transition: all 0.15s;
+}
+
+.pet-toggle-btn:hover {
+    border-color: #5DCAA5;
+    background: #f0faf5;
+}
+
+.pet-toggle-btn--active {
+    background: #E1F5EE;
+    border-color: #1D9E75;
+    color: #1D9E75;
+    font-weight: 600;
+}
+
+/* ── Acciones ── */
+.pet-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 4px;
+}
+
+.pet-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+}
+
+.pet-btn-primary {
+    background: #1D9E75;
+    color: #ffffff;
+}
+
+.pet-btn-primary:hover:not(:disabled) {
+    background: #178a63;
+}
+
+.pet-btn-primary:disabled {
+    background: #a7d9c8;
+    cursor: not-allowed;
+}
+
+.pet-btn-secondary {
+    background: transparent;
+    border: 1px solid #e5e7eb;
+    color: #6b7280;
+}
+
+.pet-btn-secondary:hover {
+    background: #f3f4f6;
+    border-color: #1D9E75;
+}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media (max-width: 640px) {
+    .pet-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .pet-modal-content {
+        max-width: 100%;
+        max-height: 95vh;
+        border-radius: 20px 20px 0 0;
+    }
+
+    .pet-modal-header {
+        padding: 16px 18px 14px;
+    }
+
+    .pet-modal-body {
+        padding: 16px 18px 32px;
+        gap: 16px;
+    }
+
+    .pet-form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .pet-type-row {
+        flex-direction: column;
+    }
+
+    .pet-toggle-btn {
+        min-width: calc(50% - 4px);
+        flex: 1 1 auto;
+    }
+
+    .pet-modal-actions {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .pet-btn-primary {
+        order: 1;
+    }
+
+    .pet-btn-secondary {
+        order: 2;
+    }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+    .pet-modal-content {
+        max-width: 520px;
+    }
+
+    .pet-form-grid {
+        gap: 14px;
+    }
+}
+
+@media (min-width: 769px) {
+    .pet-modal-content {
+        max-width: 560px;
+    }
+}

@@ -1,0 +1,411 @@
+/* ══════════════════════════════
+   BOTÓN + MODAL (sin cambios)
+══════════════════════════════ */
+.btn-add-enfermedad {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #1D9E75;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-add-enfermedad:hover { background: #178060; }
+
+.enfermedad-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+}
+
+.enfermedad-modal-content {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.enfermedad-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    position: relative;
+}
+.enfermedad-modal-icon {
+    width: 44px; height: 44px;
+    background: #e8f5e9; color: #1D9E75;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.enfermedad-modal-header h3 { margin: 0; font-size: 18px; }
+.enfermedad-modal-header h5 { margin: 2px 0 0; font-size: 13px; color: #6b7280; font-weight: 400; }
+.enfermedad-modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; cursor: pointer; color: #6b7280;
+}
+
+.enfermedad-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+.enfermedad-form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.enfermedad-form-group label { font-size: 13px; font-weight: 600; color: #374151; }
+.enfermedad-form-row { display: flex; gap: 12px; }
+
+.enfermedad-input {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+.enfermedad-input:focus { outline: none; border-color: #1D9E75; }
+.enfermedad-textarea { min-height: 70px; resize: vertical; }
+
+.enfermedad-modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+.enfermedad-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 16px; border-radius: 8px; border: none;
+    font-family: inherit; font-weight: 600; cursor: pointer; font-size: 14px;
+}
+.enfermedad-btn-primary { background: #1D9E75; color: #fff; }
+.enfermedad-btn-primary:disabled { background: #a7d4c3; cursor: not-allowed; }
+.enfermedad-btn-secondary { background: #f3f4f6; color: #374151; }
+
+/* ══════════════════════════════
+   RESUMEN (sin cambios)
+══════════════════════════════ */
+.enfermedad-resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.enfermedad-resumen-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-radius: 12px;
+    background: #f9fafb; border: 1px solid #e5e7eb;
+}
+.enfermedad-resumen-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+}
+.enfermedad-resumen-red .enfermedad-resumen-icon { background: #fee2e2; color: #dc2626; }
+.enfermedad-resumen-blue .enfermedad-resumen-icon { background: #dbeafe; color: #2563eb; }
+.enfermedad-resumen-orange .enfermedad-resumen-icon { background: #ffedd5; color: #ea580c; }
+.enfermedad-resumen-green .enfermedad-resumen-icon { background: #dcfce7; color: #16a34a; }
+.enfermedad-resumen-value { font-size: 22px; font-weight: 700; margin: 0; color: #111827; }
+.enfermedad-resumen-label { font-size: 12px; margin: 0; color: #6b7280; }
+
+.enfermedad-toolbar { margin-bottom: 16px; }
+
+/* ══════════════════════════════
+   LISTA: una card debajo de otra
+══════════════════════════════ */
+.enfermedad-list {
+    display: flex;
+    flex-direction: column;
+    margin: 1.5rem 0;
+    max-width: 800px;
+    gap: 18px;
+}
+
+/* ══════════════════════════════
+   CARD
+══════════════════════════════ */
+.enfermedad-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #1D9E75;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+}
+
+.enfermedad-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+}
+
+/* La barra lateral cambia de color según la gravedad */
+.enfermedad-card--leve     { border-left-color: #16a34a; }
+.enfermedad-card--moderada { border-left-color: #eab308; }
+.enfermedad-card--grave    { border-left-color: #dc2626; }
+
+/* ── Header ── */
+.enfermedad-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.enfermedad-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+    
+
+
+.enfermedad-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e8f5e9;
+    color: #1D9E75;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.enfermedad-card-title h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #111827;
+    overflow-wrap: anywhere;
+}
+
+.enfermedad-gravedad-badge {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.gravedad-leve     { background: #dcfce7; color: #16a34a; }
+.gravedad-moderada { background: #fef9c3; color: #a16207; }
+.gravedad-grave    { background: #fee2e2; color: #dc2626; }
+
+/* ── Body ── */
+.enfermedad-card-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Franja de datos principales */
+.enfermedad-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.enfermedad-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: 1px solid #f0f1f3;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.enfermedad-meta-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.enfermedad-meta-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.enfermedad-meta-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.enfermedad-meta-text p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #111827;
+    overflow-wrap: anywhere;
+}
+
+/* Badge de estado (mismos colores que las tarjetas de resumen) */
+.enfermedad-estado-badge {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f3f4f6;
+    color: #374151;
+}
+.estado-activa      { background: #fee2e2; color: #dc2626; }
+.estado-tratamiento { background: #dbeafe; color: #2563eb; }
+.estado-cronica     { background: #ffedd5; color: #ea580c; }
+.estado-recuperada  { background: #dcfce7; color: #16a34a; }
+
+/* Descripción y observaciones */
+.enfermedad-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.enfermedad-note {
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.enfermedad-note-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1D9E75;
+}
+
+.enfermedad-note p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #374151;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.enfermedad-note--obs {
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+.enfermedad-note--obs .enfermedad-note-label { color: #b45309; }
+
+/* Medicamentos */
+.enfermedad-meds {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.enfermedad-meds-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.enfermedad-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.enfermedad-tag {
+    background: #e8f5e9;
+    color: #1D9E75;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* ── Footer ── */
+.enfermedad-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #fafbfc;
+    border-top: 1px solid #f3f4f6;
+}
+
+.enfermedad-btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.enfermedad-btn-edit   { background: #f0fdf4; color: #16a34a; }
+.enfermedad-btn-edit:hover   { background: #dcfce7; }
+.enfermedad-btn-delete { background: #fef2f2; color: #dc2626; }
+.enfermedad-btn-delete:hover { background: #fee2e2; }
+.enfermedad-btn-danger { background: #dc2626; color: #fff; }
+.enfermedad-btn-danger:hover { background: #b91c1c; }
+.enfermedad-btn-cancel { background: #f3f4f6; color: #374151; }
+.enfermedad-btn-cancel:hover { background: #e5e7eb; }
+
+.enfermedad-confirm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #b91c1c;
+}
+
+/* ── Vacío / cargando ── */
+.enfermedad-loading, .enfermedad-empty {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; padding: 60px 20px;
+    text-align: center; color: #6b7280;
+}
+.enfermedad-empty h3 { margin: 0; color: #374151; }
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media (max-width: 640px) {
+    .enfermedad-card-header { padding: 14px 16px; }
+    .enfermedad-card-body   { padding: 14px 16px; gap: 14px; }
+    .enfermedad-card-footer { padding: 12px 16px; }
+
+    .enfermedad-meta,
+    .enfermedad-notes { grid-template-columns: 1fr; }
+
+    .enfermedad-card-footer .enfermedad-btn-action { flex: 1; }
+    .enfermedad-confirm { flex: 1; justify-content: space-between; }
+}

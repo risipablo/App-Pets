@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import type { AuthenticatedProps } from "../types/authenticated.types";
 import LoginComponent from "../features/auth/pages/loginComponent";
 import RegisterComponent from "../features/auth/pages/registerComponent";
+import PetPage from "../features/pets/pages/petPage";
+import EnfermedadPage from "../features/enfermedades/page/enfermedadPage";
+import HistorialPage from "../features/medical/pages/historialPage";
 
 function Home({isAuthenticated, setIsAuthenticated}:AuthenticatedProps){
     if(!isAuthenticated){
@@ -14,6 +17,9 @@ function Home({isAuthenticated, setIsAuthenticated}:AuthenticatedProps){
             <Routes>
                 <Route path='/' element={isAuthenticated ? <Navigate to="/dashboard" replace/> : <LoginComponent setIsAuthenticated={setIsAuthenticated} isAuthenticated={null} />} />
                 <Route path="/register" element={isAuthenticated ? <RegisterComponent setIsAuthenticated={setIsAuthenticated} isAuthenticated={null} /> : <Navigate to='/' replace />}/>
+                <Route path='/pet' element={isAuthenticated ? <PetPage/> : <Navigate to='/' replace />}/>
+                <Route path='/healts' element={isAuthenticated ? <EnfermedadPage/> : <Navigate to='/' replace />}/>
+                <Route path='/historial' element={isAuthenticated ? <HistorialPage/> : <Navigate to='/' replace />}/>
                 <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace/>}/>
             </Routes>
         </>

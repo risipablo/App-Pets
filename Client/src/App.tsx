@@ -5,6 +5,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Home from "./pages/home";
 import LoginComponent from "./features/auth/pages/loginComponent";
 import RegisterComponent from "./features/auth/pages/registerComponent";
+import { Navbar } from "./components/layout/navbar";
+import { PetProvider } from "./features/enfermedades/context/petContext";
+import { HistorialProvider } from "./features/medical/context/historialContext";
+
 
 const serverFront = config.Api
 
@@ -46,18 +50,21 @@ function App() {
     <BrowserRouter> 
     {
       isAuthenticated ? (
-        <>
-          <Home isAuthenticated={isAuthenticated} setIsAuthenticated={setIsAuthenticated}/>
-        </>
+        <PetProvider>
+          <HistorialProvider>
+            <Navbar/>
+            <Home isAuthenticated={isAuthenticated} setIsAuthenticated={setIsAuthenticated}/>
+          </HistorialProvider>
+        </PetProvider>
         
       ) : (
         
         <Routes>
-          <Route>
+          
           <Route path="/login" element={<LoginComponent setIsAuthenticated={setIsAuthenticated} isAuthenticated={null} />} />
           <Route path="/register" element={<RegisterComponent setIsAuthenticated={setIsAuthenticated} isAuthenticated={null} />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
-          </Route>
+          
         </Routes>
         
       )

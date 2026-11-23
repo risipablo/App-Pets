@@ -4,7 +4,10 @@ import bodyParser from "body-parser";
 import dotenv from 'dotenv';
 import connectDB from './config/database'
 import petRouter from './routes/pet.routes'
+import enfermedadRouter from './routes/enfermedad.routes'
+import historalRouter from './routes/historial.routes'
 import validateRouter from "./routes/validate.routes"
+import healthRouter from "./routes/health.routes"
 import authRouter from "./routes/auth.routes"
 
 dotenv.config();
@@ -27,10 +30,13 @@ const corsOptions = {
 app.use(cors(corsOptions));
 
 app.use('/api', petRouter)
+app.use('/api/pet', enfermedadRouter)
+app.use('/api/pet', historalRouter);
 app.use('/api/auth', authRouter)
 app.use('/api/auth', validateRouter)
+app.use('/api/auth', healthRouter)
 
 const port = process.env.PORT || 3001;
 app.listen(port, () => {
-    console.log(`🚀 Servidor corriendo en http://localhost:${port}`);
+    console.log(`Servidor corriendo en http://localhost:${port}`);
 });
