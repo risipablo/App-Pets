@@ -119,9 +119,7 @@
 .enfermedad-list {
     display: flex;
     flex-direction: column;
-    margin: 1.5rem 0;
-    max-width: 800px;
-    gap: 18px;
+    gap: 16px;
 }
 
 /* ══════════════════════════════
@@ -133,11 +131,11 @@
     border-left: 4px solid #1D9E75;
     border-radius: 14px;
     overflow: hidden;
-    transition: box-shadow 0.3s;
+    transition: box-shadow 0.2s;
 }
 
 .enfermedad-card:hover {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
 /* La barra lateral cambia de color según la gravedad */
@@ -161,9 +159,6 @@
     gap: 12px;
     min-width: 0;
 }
-
-    
-
 
 .enfermedad-card-icon {
     width: 40px;
@@ -409,3 +404,31 @@
     .enfermedad-card-footer .enfermedad-btn-action { flex: 1; }
     .enfermedad-confirm { flex: 1; justify-content: space-between; }
 }
+
+/* ══════════════════════════════
+   HISTORIAL MÉDICO: color por tipo de registro
+══════════════════════════════ */
+
+/* Barra lateral de la card */
+.enfermedad-card--consulta        { border-left-color: #2563eb; }
+.enfermedad-card--vacuna          { border-left-color: #16a34a; }
+.enfermedad-card--cirugia         { border-left-color: #dc2626; }
+.enfermedad-card--desparasitacion { border-left-color: #ea580c; }
+.enfermedad-card--control         { border-left-color: #7c3aed; }
+.enfermedad-card--otro            { border-left-color: #9ca3af; }
+
+/* Círculo del ícono en el header */
+.enfermedad-card--consulta .enfermedad-card-icon        { background: #dbeafe; color: #2563eb; }
+.enfermedad-card--vacuna .enfermedad-card-icon          { background: #dcfce7; color: #16a34a; }
+.enfermedad-card--cirugia .enfermedad-card-icon         { background: #fee2e2; color: #dc2626; }
+.enfermedad-card--desparasitacion .enfermedad-card-icon { background: #ffedd5; color: #ea580c; }
+.enfermedad-card--control .enfermedad-card-icon         { background: #ede9fe; color: #7c3aed; }
+.enfermedad-card--otro .enfermedad-card-icon            { background: #f3f4f6; color: #6b7280; }
+
+/* Badge del tipo */
+.tipo-consulta        { background: #dbeafe; color: #2563eb; }
+.tipo-vacuna          { background: #dcfce7; color: #16a34a; }
+.tipo-cirugia         { background: #fee2e2; color: #dc2626; }
+.tipo-desparasitacion { background: #ffedd5; color: #ea580c; }
+.tipo-control         { background: #ede9fe; color: #7c3aed; }
+.tipo-otro            { background: #f3f4f6; color: #4b5563; }

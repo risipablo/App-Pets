@@ -6,6 +6,11 @@ import connectDB from './config/database'
 import petRouter from './routes/pet.routes'
 import enfermedadRouter from './routes/enfermedad.routes'
 import historalRouter from './routes/historial.routes'
+import gastoRouter from './routes/expense.routes'
+import eventoRouter from './routes/evento.routes'
+import dashboardRouter from "./routes/dashboard.routes";
+import alimentacionRouter from './routes/alimentacion.routes'
+import lugarRouter from './routes/place.routes'
 import validateRouter from "./routes/validate.routes"
 import healthRouter from "./routes/health.routes"
 import authRouter from "./routes/auth.routes"
@@ -32,9 +37,15 @@ app.use(cors(corsOptions));
 app.use('/api', petRouter)
 app.use('/api/pet', enfermedadRouter)
 app.use('/api/pet', historalRouter);
+app.use('/api/pet', gastoRouter);
+app.use('/api/pet', eventoRouter);
+app.use('/api/pet', alimentacionRouter);
+app.use('/api', lugarRouter);
+app.use('/api/dashboard', dashboardRouter);
 app.use('/api/auth', authRouter)
 app.use('/api/auth', validateRouter)
 app.use('/api/auth', healthRouter)
+
 
 const port = process.env.PORT || 3001;
 app.listen(port, () => {

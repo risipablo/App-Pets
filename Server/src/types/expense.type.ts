@@ -1,13 +1,13 @@
 import { Types } from "mongoose";
-import { IPet } from "./pet.type";
 
-
-export interface IExpense {
-    petId: Types.ObjectId | IPet;
-    category: string
-    description: string;
-    amount: number;
-    date: Date;
-    notes?: string;
-    createdAt: Date;
-  }
+export interface IGasto {
+    userId: Types.ObjectId;
+    petId: Types.ObjectId;
+    categoria: 'alimento' | 'veterinaria' | 'medicamentos' | 'juguetes' | 'higiene' | 'peluqueria' | 'otros';
+    descripcion: string;
+    monto: number;
+    fecha: Date;
+    metodoPago?: 'efectivo' | 'tarjeta' | 'transferencia' | 'otro';
+    createdAt?: Date;
+    updatedAt?: Date;
+}

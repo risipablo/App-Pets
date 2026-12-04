@@ -242,7 +242,7 @@ export function Navbar() {
                                     <span>Gastos</span>
                                 </NavLink>
 
-                                <NavLink to="/settings" onClick={closeMenu} className={({ isActive }) => isActive ? 'active' : ''}>
+                                <NavLink to="/calendar" onClick={closeMenu} className={({ isActive }) => isActive ? 'active' : ''}>
                                     <Calendar size={20} />
                                     <span>Calendario</span>
                                 </NavLink>

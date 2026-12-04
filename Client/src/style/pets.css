@@ -17,6 +17,7 @@
     max-width: 900px;
     margin: 0 auto;
     padding: 24px 24px 0;
+
 }
 
 /* ══════════════════════════════
@@ -26,6 +27,7 @@
     padding: 24px;
     max-width: 900px;
     margin: 0 auto;
+    
 }
 
 .pets-header {
@@ -80,7 +82,7 @@
     align-items: center;
     gap: 16px;
     padding: 20px 22px;
-    background: linear-gradient(135deg, #1D9E75 0%, #13735A 100%);
+    background: linear-gradient(135deg, #8a5dca 0%, #6b46a8 100%);
     position: relative;
     overflow: hidden;
 }
