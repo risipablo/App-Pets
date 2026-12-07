@@ -16,6 +16,9 @@ export const GastoContainer = ({ isGlobal }: Props) => {
     } = useGastoContext();
 
     const [editing, setEditing] = useState<IGasto | null>(null);
+    
+    
+    const [filter, setFilter] = useState<string>('total');
 
     const handleSave = async (formData: GastoFormData) => {
         if (editing) {
@@ -27,9 +30,18 @@ export const GastoContainer = ({ isGlobal }: Props) => {
     const handleEdit = (g: IGasto) => setEditing(g);
     const handleCancelEdit = () => setEditing(null);
 
+    
+    const gastosFiltrados = filter === 'total' 
+        ? gastos 
+        : gastos.filter(g => g.categoria === filter);
+
     return (
         <>
-            <GastoResumenCards resumen={resumen} />
+            <GastoResumenCards 
+                resumen={resumen} 
+                activeFilter={filter} 
+                onFilterChange={setFilter} 
+            />
 
             {!isGlobal && (
                 <div className="enfermedad-toolbar">
@@ -42,7 +54,7 @@ export const GastoContainer = ({ isGlobal }: Props) => {
             )}
 
             <GastoRow
-                gastos={gastos}
+                gastos={gastosFiltrados} 
                 loading={loading}
                 isGlobal={isGlobal}
                 onEdit={handleEdit}

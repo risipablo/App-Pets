@@ -1,11 +1,10 @@
 import { useState } from "react";
+import { ClipLoader } from "react-spinners";
 import { useLugar } from "../hook/useLugar";
 import { LugarForm } from "./lugarForm";
 import { LugarRow } from "./lugarRow";
 import type { ILugar, LugarFormData, LugarCategoria } from "../types/lugar.type";
-
-
-const CATEGORIAS: LugarCategoria[] = ['veterinaria', 'parque', 'petshop', 'peluqueria', 'otros'];
+import { LUGAR_CATEGORIAS, LUGAR_CATEGORIAS_LISTA } from "./lugarConstants";
 
 export const LugarContainer = () => {
     const { lugares, loading, addLugar, editLugar, deleteLugar } = useLugar();
@@ -21,54 +20,54 @@ export const LugarContainer = () => {
 
     const handleCancel = () => setEditing(null);
 
-    const lugaresFiltrados = filtroCat === 'todos' 
-        ? lugares 
+    const lugaresFiltrados = filtroCat === 'todos'
+        ? lugares
         : lugares.filter(l => l.categoria === filtroCat);
 
-    if (loading) return <p>Cargando...</p>;
+    if (loading) {
+        return <div className="enfermedad-loading"><ClipLoader color="#1D9E75" size={40} /><p>Cargando...</p></div>;
+    }
 
     return (
         <>
-            <div className="enfermedad-toolbar" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <LugarForm 
-                    editingLugar={editing} 
-                    onSave={handleSave} 
-                    onCancel={handleCancel} 
+            <div className="enfermedad-toolbar lugar-toolbar">
+                <LugarForm
+                    editingLugar={editing}
+                    onSave={handleSave}
+                    onCancel={handleCancel}
                 />
 
-                {/* Filtros de Categoría */}
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {/* Filtros de categoría */}
+                <div className="chip-row" role="group" aria-label="Filtrar por categoría">
                     <button
+                        type="button"
+                        className={`chip-filter ${filtroCat === 'todos' ? 'is-active' : ''}`}
                         onClick={() => setFiltroCat('todos')}
-                        style={{
-                            padding: '6px 12px', borderRadius: 20, border: '1px solid #ddd', cursor: 'pointer',
-                            background: filtroCat === 'todos' ? '#1D9E75' : '#fff',
-                            color: filtroCat === 'todos' ? '#fff' : '#333'
-                        }}
                     >
                         Todos
                     </button>
-                    {CATEGORIAS.map(cat => (
-                        <button
-                            key={cat}
-                            onClick={() => setFiltroCat(cat)}
-                            style={{
-                                padding: '6px 12px', borderRadius: 20, border: '1px solid #ddd', cursor: 'pointer',
-                                background: filtroCat === cat ? '#1D9E75' : '#fff',
-                                color: filtroCat === cat ? '#fff' : '#333',
-                                textTransform: 'capitalize'
-                            }}
-                        >
-                            {cat}
-                        </button>
-                    ))}
+
+                    {LUGAR_CATEGORIAS_LISTA.map(cat => {
+                        const { label, tone } = LUGAR_CATEGORIAS[cat];
+                        return (
+                            <button
+                                key={cat}
+                                type="button"
+                                className={`chip-filter tone-${tone} ${filtroCat === cat ? 'is-active' : ''}`}
+                                onClick={() => setFiltroCat(cat)}
+                            >
+                                <span className="chip-dot" />
+                                {label}
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 
-            <LugarRow 
-                lugares={lugaresFiltrados} 
-                onEdit={setEditing} 
-                onDelete={deleteLugar} 
+            <LugarRow
+                lugares={lugaresFiltrados}
+                onEdit={setEditing}
+                onDelete={deleteLugar}
             />
         </>
     );

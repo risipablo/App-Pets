@@ -1,0 +1,188 @@
+/* ══════════════════════════════
+   SECCIÓN LUGARES (tonos, cards, chips)
+   Gastos y Alimentación usan itemCards.css
+══════════════════════════════ */
+
+/* ── Tonos ──
+   --tone        color principal (también para texto/ícono sobre él: --tone-fg)
+   --tone-soft   fondo suave
+   --tone-ink    texto sobre el fondo suave */
+.tone-green  { --tone: #16a34a; --tone-fg: #111827; --tone-soft: #dcfce7; --tone-ink: #15803d; }
+.tone-blue   { --tone: #2563eb; --tone-fg: #ffffff; --tone-soft: #dbeafe; --tone-ink: #1d4ed8; }
+.tone-red    { --tone: #dc2626; --tone-fg: #ffffff; --tone-soft: #fee2e2; --tone-ink: #b91c1c; }
+.tone-orange { --tone: #f97316; --tone-fg: #111827; --tone-soft: #ffedd5; --tone-ink: #c2410c; }
+.tone-purple { --tone: #7c3aed; --tone-fg: #ffffff; --tone-soft: #ede9fe; --tone-ink: #6d28d9; }
+.tone-teal   { --tone: #0d9488; --tone-fg: #111827; --tone-soft: #ccfbf1; --tone-ink: #0f766e; }
+.tone-gray   { --tone: #6b7280; --tone-fg: #ffffff; --tone-soft: #f3f4f6; --tone-ink: #4b5563; }
+.tone-amber  { --tone: #f59e0b; --tone-fg: #111827; --tone-soft: #fef3c7; --tone-ink: #b45309; }
+
+/* Card con barra lateral, ícono y badge del color de su categoría */
+.enfermedad-card.card-toned {
+    border-left-color: var(--tone);
+}
+
+.enfermedad-card.card-toned .enfermedad-card-icon {
+    background: var(--tone-soft);
+    color: var(--tone-ink);
+}
+
+.tone-badge,
+.enfermedad-gravedad-badge.tone-badge,
+.enfermedad-estado-badge.tone-badge {
+    background: var(--tone-soft);
+    color: var(--tone-ink);
+}
+
+/* Pill de mascota (avatar + nombre) */
+.pet-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px 2px 3px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+    align-self: flex-start;
+}
+
+.pet-pill-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f5e9;
+    color: #1D9E75;
+}
+
+/* ── Lugares ── */
+.enfermedad-toolbar.lugar-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.lugar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.lugar-grid .enfermedad-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.lugar-grid .enfermedad-card-body {
+    flex: 1;
+}
+
+.lugar-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.lugar-pets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ── Chips de filtro ── */
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--tone, #1D9E75);
+}
+
+.chip-filter:hover {
+    border-color: var(--tone, #1D9E75);
+    background: color-mix(in srgb, var(--tone, #1D9E75) 8%, #ffffff);
+}
+
+.chip-filter.is-active {
+    background: var(--tone, #1D9E75);
+    border-color: var(--tone, #1D9E75);
+    color: var(--tone-fg, #ffffff);
+    font-weight: 600;
+}
+
+.chip-filter.is-active .chip-dot {
+    background: var(--tone-fg, #ffffff);
+}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media (max-width: 640px) {
+    .lugar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Chips en una sola fila con scroll horizontal */
+    .chip-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -4px;
+        padding: 0 4px 4px;
+        max-width: calc(100% + 8px);
+        scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+        display: none;
+    }
+
+    .chip-filter {
+        flex-shrink: 0;
+    }
+}
+
+/* Formularios (modal) apilados en celular */
+@media (max-width: 560px) {
+    .enfermedad-form-row {
+        flex-direction: column;
+    }
+
+    .enfermedad-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .enfermedad-modal-actions .enfermedad-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

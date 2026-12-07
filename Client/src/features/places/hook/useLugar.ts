@@ -10,7 +10,7 @@ export const useLugar = () => {
     const fetchLugares = useCallback(async () => {
         try {
             setLoading(true);
-            const res = await axiosInstance.get('/api/lugares');
+            const res = await axiosInstance.get('/api/pet/lugares');
             setLugares(res.data);
         } catch { toast.error('Error al cargar lugares'); }
         finally { setLoading(false); }
@@ -20,7 +20,7 @@ export const useLugar = () => {
 
     const addLugar = useCallback(async (data: LugarFormData) => {
         try {
-            const res = await axiosInstance.post('/api/lugares', data);
+            const res = await axiosInstance.post('/api/pet/lugares', data);
             setLugares(prev => [res.data, ...prev]);
             toast.success('Lugar agregado');
             return true;
@@ -29,7 +29,7 @@ export const useLugar = () => {
 
     const editLugar = useCallback(async (id: string, data: LugarFormData) => {
         try {
-            const res = await axiosInstance.put(`/api/lugares/${id}`, data);
+            const res = await axiosInstance.put(`/api/pet/lugares/${id}`, data);
             setLugares(prev => prev.map(l => l._id === id ? res.data : l));
             toast.success('Lugar actualizado');
             return true;
@@ -38,7 +38,7 @@ export const useLugar = () => {
 
     const deleteLugar = useCallback(async (id: string) => {
         try {
-            await axiosInstance.delete(`/api/lugares/${id}`);
+            await axiosInstance.delete(`/api/pet/lugares/${id}`);
             setLugares(prev => prev.filter(l => l._id !== id));
             toast.success('Lugar eliminado');
         } catch { toast.error('Error al eliminar'); }

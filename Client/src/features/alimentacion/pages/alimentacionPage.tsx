@@ -5,13 +5,7 @@ import { usePetContext } from "../../enfermedades/context/petContext";
 function AlimentacionPage() {
     const { selectedPet, loading } = usePetContext();
 
-    if (loading) {
-        return (
-            <div className="container-pages">
-                <p>Cargando...</p>
-            </div>
-        );
-    }
+    if (loading) return <p>Cargando...</p>;
 
     if (!selectedPet) {
         return (

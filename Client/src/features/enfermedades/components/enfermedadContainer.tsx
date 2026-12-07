@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useEnfermedad } from "../hook/useEnfermedad";
 import { EnfermedadForm } from "./enfermedadForm";
 import { EnfermedadRow } from "./enfermedadRow";
+import type { EnfermedadFormData, IEnfermedad } from "../types/enfermedades.type";
 import { EnfermedadResumenCards } from "./enfermedadResume";
-import type { IEnfermedad, EnfermedadFormData } from "../types/enfermedades.type";
+import '../style/enfermedad.css'
+
 
 interface Props {
     petId: string | null;
@@ -16,23 +18,24 @@ export const EnfermedadContainer = ({ petId }: Props) => {
     } = useEnfermedad(petId);
 
     const [editing, setEditing] = useState<IEnfermedad | null>(null);
+    
+    
+    const [filter, setFilter] = useState<string>('total');
 
     const handleSave = async (formData: EnfermedadFormData) => {
-        console.log("Guardando desde container:", { editing, formData }); // DEBUG
-        
         if (editing) {
             return await editEnfermedad(editing._id, formData);
         }
         return await addEnfermedad(formData);
     };
 
-    const handleEdit = (e: IEnfermedad) => {
-        setEditing(e);
-    };
+    const handleEdit = (e: IEnfermedad) => setEditing(e);
+    const handleCancelEdit = () => setEditing(null);
 
-    const handleCancelEdit = () => {
-        setEditing(null);
-    };
+    
+    const enfermedadesFiltradas = filter === 'total' 
+        ? enfermedades 
+        : enfermedades.filter(e => e.estado === filter);
 
     if (!petId) {
         return <div className="enfermedad-empty"><p>Seleccioná una mascota en el menú para ver sus enfermedades.</p></div>;
@@ -40,7 +43,11 @@ export const EnfermedadContainer = ({ petId }: Props) => {
 
     return (
         <>
-            <EnfermedadResumenCards resumen={resumen} />
+            <EnfermedadResumenCards 
+                resumen={resumen} 
+                activeFilter={filter} 
+                onFilterChange={setFilter} 
+            />
 
             <div className="enfermedad-toolbar">
                 <EnfermedadForm
@@ -51,7 +58,7 @@ export const EnfermedadContainer = ({ petId }: Props) => {
             </div>
 
             <EnfermedadRow
-                enfermedades={enfermedades}
+                enfermedades={enfermedadesFiltradas} // ⚠️ Le pasamos la lista filtrada
                 loading={loading}
                 onEdit={handleEdit}
                 onDelete={deleteEnfermedad}

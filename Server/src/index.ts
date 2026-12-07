@@ -40,7 +40,7 @@ app.use('/api/pet', historalRouter);
 app.use('/api/pet', gastoRouter);
 app.use('/api/pet', eventoRouter);
 app.use('/api/pet', alimentacionRouter);
-app.use('/api', lugarRouter);
+app.use('/api/pet', lugarRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/auth', authRouter)
 app.use('/api/auth', validateRouter)

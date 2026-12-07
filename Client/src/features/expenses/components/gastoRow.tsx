@@ -1,105 +1,147 @@
 import { useState } from "react";
-import { Pencil, Trash2, Wallet, Dog, Cat } from "lucide-react";
+import {
+    Pencil, Trash2, Wallet, Dog, Cat, Stethoscope, Pill, ToyBrick, Sparkles,
+    Scissors, Ellipsis, CalendarDays, CreditCard
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { ClipLoader } from "react-spinners";
 import type { GastoRowProps, IGasto } from "../types/gasto.type";
+import "../../../style/itemcard.css";
 
+type Tone = 'green' | 'blue' | 'red' | 'orange' | 'gray';
 
-const getCategoriaLabel = (cat: string) => {
-    const map: Record<string, string> = {
-        alimento: 'Alimento', veterinaria: 'Veterinaria', medicamentos: 'Medicamentos',
-        juguetes: 'Juguetes', higiene: 'Higiene', peluqueria: 'Peluquería', otros: 'Otros'
-    };
-    return map[cat] || cat;
+const CATEGORIAS: Record<string, { label: string; icon: LucideIcon; tone: Tone }> = {
+    alimento:     { label: 'Alimento',     icon: Dog,         tone: 'green' },
+    veterinaria:  { label: 'Veterinaria',  icon: Stethoscope, tone: 'blue' },
+    medicamentos: { label: 'Medicamentos', icon: Pill,        tone: 'red' },
+    juguetes:     { label: 'Juguetes',     icon: ToyBrick,    tone: 'orange' },
+    higiene:      { label: 'Higiene',      icon: Sparkles,    tone: 'green' },
+    peluqueria:   { label: 'Peluquería',   icon: Scissors,    tone: 'orange' },
+    otros:        { label: 'Otros',        icon: Ellipsis,    tone: 'gray' },
 };
+
+const getCategoria = (cat: string) =>
+    CATEGORIAS[cat] ?? { label: cat, icon: Wallet, tone: 'gray' as Tone };
 
 export const GastoRow = ({ gastos, loading, isGlobal, onEdit, onDelete }: GastoRowProps) => {
     const [confirmId, setConfirmId] = useState<string | null>(null);
 
     if (loading) {
-        return <div className="enfermedad-loading"><ClipLoader color="#1D9E75" size={40} /><p>Cargando...</p></div>;
+        return <div className="item-loading"><ClipLoader color="#1D9E75" size={36} /><p>Cargando...</p></div>;
     }
 
     if (!gastos.length) {
         return (
-            <div className="enfermedad-empty">
-                <Wallet size={64} />
+            <div className="item-empty">
+                <Wallet size={40} />
                 <h3>Sin gastos registrados</h3>
-                <p>Agregá el primer gasto</p>
+                <p>No hay gastos para esta categoría o período.</p>
             </div>
         );
     }
 
-    const renderPetName = (gasto: IGasto) => {
-        if (isGlobal && typeof gasto.petId === 'object' && gasto.petId !== null) {
-            return (
-                <span className="gasto-pet-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#f3f4f6', padding: '2px 8px', borderRadius: '4px', fontSize: '12px', marginTop: '6px' }}>
-                    {gasto.petId.avatarUrl ? (
-                        <img src={gasto.petId.avatarUrl} alt={gasto.petId.name} style={{ width: 14, height: 14, borderRadius: '50%', objectFit: 'cover' }} />
-                    ) : (
-                        gasto.petId.type === 'dog' ? <Dog size={12} /> : <Cat size={12} />
-                    )}
-                    {gasto.petId.name}
-                </span>
-            );
-        }
-        return null;
+    const renderPet = (gasto: IGasto) => {
+        if (!isGlobal || typeof gasto.petId !== 'object' || gasto.petId === null) return null;
+        const pet = gasto.petId;
+
+        return (
+            <span className="item-card__pet">
+                {pet.avatarUrl ? (
+                    <img src={pet.avatarUrl} alt={pet.name} className="item-card__pet-avatar" />
+                ) : (
+                    <span className="item-card__pet-avatar">
+                        {pet.type === 'dog' ? <Dog size={10} /> : <Cat size={10} />}
+                    </span>
+                )}
+                {pet.name}
+            </span>
+        );
     };
 
     return (
-        <div className="enfermedad-list">
-            {gastos.map((g) => (
-                <div key={g._id} className="enfermedad-card">
-                    <div className="enfermedad-card-header">
-                        <div className="enfermedad-card-title">
-                            
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <h3>{g.descripcion}</h3>
-                                {renderPetName(g)}
+        <div className="item-list">
+            {gastos.map((g) => {
+                const cat = getCategoria(g.categoria);
+                const Icon = cat.icon;
+
+                return (
+                    <article key={g._id} className={`item-card item-tone-${cat.tone}`}>
+                        <div className="item-card__icon">
+                            <Icon size={20} />
+                        </div>
+
+                        <div className="item-card__body">
+                            <div className="item-card__head">
+                                <h3 className="item-card__title">{g.descripcion}</h3>
+                                <span className="item-card__tag">{cat.label}</span>
+                            </div>
+
+                            <div className="item-card__meta">
+                                <span className="item-card__chip">
+                                    <CalendarDays size={13} />
+                                    {new Date(g.fecha).toLocaleDateString('es-AR')}
+                                </span>
+
+                                {g.metodoPago && (
+                                    <span className="item-card__chip item-card__chip--cap">
+                                        <CreditCard size={13} />
+                                        {g.metodoPago}
+                                    </span>
+                                )}
+
+                                {renderPet(g)}
                             </div>
                         </div>
-                        <span className="enfermedad-gravedad-badge gravedad-leve" style={{ background: '#e8f5e9', color: '#1D9E75' }}>
-                            {getCategoriaLabel(g.categoria)}
-                        </span>
-                    </div>
 
-                    <div className="enfermedad-card-body">
-                        <div className="enfermedad-info-row">
-                            <div className="enfermedad-info">
-                                <label>Monto</label>
-                                <p style={{ fontSize: '16px', fontWeight: 600, color: '#1D9E75' }}>${g.monto.toLocaleString('es-AR')}</p>
+                        <div className="item-card__side">
+                            <div className="item-card__amount">
+                                <p className="item-card__value">${g.monto.toLocaleString('es-AR')}</p>
                             </div>
-                            <div className="enfermedad-info">
-                                <label>Fecha</label>
-                                <p>{new Date(g.fecha).toLocaleDateString('es-AR')}</p>
-                            </div>
-                            {g.metodoPago && (
-                                <div className="enfermedad-info">
-                                    <label>Método</label>
-                                    <p style={{ textTransform: 'capitalize' }}>{g.metodoPago}</p>
+
+                            {confirmId === g._id ? (
+                                <div className="item-card__confirm">
+                                    <span>¿Eliminar?</span>
+                                    <button
+                                        type="button"
+                                        className="item-card__confirm-yes"
+                                        onClick={() => { onDelete(g._id); setConfirmId(null); }}
+                                    >
+                                        Sí
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="item-card__confirm-no"
+                                        onClick={() => setConfirmId(null)}
+                                    >
+                                        No
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="item-card__actions">
+                                    <button
+                                        type="button"
+                                        className="item-card__btn item-card__btn--edit"
+                                        onClick={() => onEdit(g)}
+                                        title="Editar"
+                                        aria-label="Editar"
+                                    >
+                                        <Pencil size={15} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="item-card__btn item-card__btn--delete"
+                                        onClick={() => setConfirmId(g._id)}
+                                        title="Eliminar"
+                                        aria-label="Eliminar"
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
                                 </div>
                             )}
                         </div>
-                    </div>
-
-                    <div className="enfermedad-card-footer">
-                        <button className="enfermedad-btn-action enfermedad-btn-edit" onClick={() => onEdit(g)} type="button">
-                            <Pencil size={16} /> Editar
-                        </button>
-
-                        {confirmId === g._id ? (
-                            <div className="enfermedad-confirm">
-                                <span>¿Eliminar?</span>
-                                <button className="enfermedad-btn-action enfermedad-btn-danger" onClick={() => { onDelete(g._id); setConfirmId(null); }}>Sí</button>
-                                <button className="enfermedad-btn-action enfermedad-btn-cancel" onClick={() => setConfirmId(null)}>No</button>
-                            </div>
-                        ) : (
-                            <button className="enfermedad-btn-action enfermedad-btn-delete" onClick={() => setConfirmId(g._id)} type="button">
-                                <Trash2 size={16} /> Eliminar
-                            </button>
-                        )}
-                    </div>
-                </div>
-            ))}
+                    </article>
+                );
+            })}
         </div>
     );
 };

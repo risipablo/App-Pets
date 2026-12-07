@@ -8,6 +8,7 @@ import RegisterComponent from "./features/auth/pages/registerComponent";
 import { Navbar } from "./components/layout/navbar";
 import { PetProvider } from "./features/enfermedades/context/petContext";
 import { HistorialProvider } from "./features/medical/context/historialContext";
+import "./style/secciones.css"
 
 
 const serverFront = config.Api
