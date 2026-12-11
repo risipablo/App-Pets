@@ -1,266 +1,253 @@
-
+/* ══════════════════════════════
+   CONTENEDOR GRID (Igual que enfermedades)
+══════════════════════════════ */
 .item-list {
-    container-type: inline-size;
-    container-name: item-list;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+    
 }
 
-.item-heading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 20px 0 8px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #374151;
+@media (max-width: 640px) {
+    .item-list {
+        grid-template-columns: 1fr;
+    }
 }
 
-.item-heading:first-child {
-    margin-top: 0;
-}
-
-.item-heading span {
-    padding: 0 8px;
-    border-radius: 999px;
-    background: #f3f4f6;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-/* ── Card ── */
+/* ══════════════════════════════
+   TARJETA BASE
+══════════════════════════════ */
 .item-card {
     --ic-accent: #6b7280;
     --ic-soft: #f3f4f6;
     --ic-ink: #4b5563;
 
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "icon body side";
-    align-items: center;
-    gap: 6px 12px;
-    padding: 10px 12px;
-    background: #ffffff;
+    display: flex;
+    flex-direction: column; /* Cambiamos de grid a flex column para parecerse a enfermedades */
+    background: #fff;
     border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    border-left: 4px solid var(--ic-accent); /* Borde izquierdo de color */
+    border-radius: 14px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
 }
 
-@media (hover: hover) {
-    .item-card:hover {
-        border-color: var(--ic-accent);
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    }
+.item-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
-/* Tonos (sirven para la card y para los chips) */
+/* Tonos (actualizan el color del borde y los badges) */
 .item-tone-green  { --ic-accent: #16a34a; --ic-soft: #dcfce7; --ic-ink: #15803d; }
 .item-tone-blue   { --ic-accent: #2563eb; --ic-soft: #dbeafe; --ic-ink: #1d4ed8; }
 .item-tone-red    { --ic-accent: #dc2626; --ic-soft: #fee2e2; --ic-ink: #b91c1c; }
 .item-tone-orange { --ic-accent: #f97316; --ic-soft: #ffedd5; --ic-ink: #c2410c; }
-.item-tone-purple { --ic-accent: #7c3aed; --ic-soft: #ede9fe; --ic-ink: #6d28d9; }
-.item-tone-teal   { --ic-accent: #0d9488; --ic-soft: #ccfbf1; --ic-ink: #0f766e; }
 .item-tone-gray   { --ic-accent: #6b7280; --ic-soft: #f3f4f6; --ic-ink: #4b5563; }
-.item-tone-amber  { --ic-accent: #f59e0b; --ic-soft: #fef3c7; --ic-ink: #b45309; }
 
-/* Variantes */
-.item-card--featured {
-    border-color: var(--ic-accent);
-    box-shadow: inset 3px 0 0 var(--ic-accent);
+/* ══════════════════════════════
+   HEADER (Cabecera con ícono y título)
+══════════════════════════════ */
+.item-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f3f4f6;
 }
 
-.item-card--muted {
-    background: #fafafa;
+.item-card__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
 }
 
-.item-card--muted .item-card__title,
-.item-card--muted .item-card__value {
-    color: #4b5563;
-}
-
-/* ── Ícono ── */
 .item-card__icon {
-    grid-area: icon;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: 50%; /* Círculo igual que enfermedades */
     background: var(--ic-soft);
     color: var(--ic-ink);
 }
 
-/* ── Cuerpo ── */
-.item-card__body {
-    grid-area: body;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.item-card__head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-}
-
 .item-card__title {
     margin: 0;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 600;
-    line-height: 1.3;
     color: #111827;
     overflow-wrap: anywhere;
 }
 
 .item-card__tag {
-    padding: 1px 8px;
+    flex-shrink: 0;
+    padding: 4px 12px;
     border-radius: 999px;
     background: var(--ic-soft);
     color: var(--ic-ink);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
 }
 
+/* ══════════════════════════════
+   BODY (Cuerpo de la tarjeta)
+══════════════════════════════ */
+.item-card__body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1; /* Empuja el footer hacia abajo */
+}
+
+/* Rejilla de metadatos (Fecha, Pago, Mascota) */
 .item-card__meta {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
+}
+
+.item-card__meta-item {
+    display: flex;
     align-items: center;
-    gap: 4px 12px;
-    font-size: 12px;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: 1px solid #f0f1f3;
+    border-radius: 10px;
+    min-width: 0;
+    flex: 1; /* Hace que las cajas se estiren para llenar el ancho */
+}
+
+.item-card__meta-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     color: #6b7280;
-}
-
-.item-card__chip {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 4px;
-}
-
-.item-card__chip svg {
+    justify-content: center;
     flex-shrink: 0;
 }
 
-.item-card__chip--cap {
-    text-transform: capitalize;
+.item-card__meta-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 }
 
-/* Chip con fondo de color (ej: tipo de alimento) */
-.item-card__chip--tone {
-    padding: 0 8px;
-    border-radius: 999px;
-    background: var(--ic-soft);
-    color: var(--ic-ink);
+.item-card__meta-label {
+    font-size: 11px;
     font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
-/* Mascota (modo global de gastos) */
-.item-card__pet {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0 8px 0 2px;
-    border-radius: 999px;
-    background: #f3f4f6;
-    color: #374151;
-    font-weight: 500;
-}
-
-.item-card__pet-avatar {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    object-fit: cover;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: #e8f5e9;
-    color: #1D9E75;
-}
-
-.item-card__note {
+.item-card__meta-text p {
     margin: 0;
-    font-size: 12px;
-    font-style: italic;
-    color: #6b7280;
+    font-size: 14px;
+    font-weight: 500;
+    color: #111827;
     overflow-wrap: anywhere;
 }
 
-/* ── Lado derecho: valor y acciones ── */
-.item-card__side {
-    grid-area: side;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+/* Notas */
+.item-card__note {
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #374151;
+    font-style: italic;
+    overflow-wrap: anywhere;
 }
 
+/* ══════════════════════════════
+   FOOTER (Acciones y Monto)
+══════════════════════════════ */
+.item-card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #fafbfc;
+    border-top: 1px solid #f3f4f6;
+}
+
+/* Monto a la izquierda */
 .item-card__amount {
-    text-align: right;
+    display: flex;
+    flex-direction: column;
 }
 
 .item-card__value {
     margin: 0;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
-    line-height: 1.2;
-    color: #111827;
-    white-space: nowrap;
+    color: var(--ic-accent);
 }
 
 .item-card__value-label {
-    display: block;
     font-size: 11px;
     font-weight: 500;
     color: #9ca3af;
 }
 
-/* ── Acciones ── */
-.item-card__actions {
+/* Acciones a la derecha */
+.item-card__actions-wrap {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 8px;
 }
 
 .item-card__btn {
-    width: 28px;
-    height: 28px;
-    padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: none;
+    gap: 6px;
+    padding: 7px 14px;
     border-radius: 8px;
-    background: transparent;
-    color: #9ca3af;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    transition: background 0.15s;
 }
 
-.item-card__btn--edit:hover   { background: #f0fdf4; color: #16a34a; }
-.item-card__btn--delete:hover { background: #fef2f2; color: #dc2626; }
+.item-card__btn--view { background: #eff6ff; color: #2563eb; }
+.item-card__btn--view:hover { background: #dbeafe; }
+.item-card__btn--edit { background: #f0fdf4; color: #16a34a; }
+.item-card__btn--edit:hover { background: #dcfce7; }
+.item-card__btn--delete { background: #fef2f2; color: #dc2626; }
+.item-card__btn--delete:hover { background: #fee2e2; }
 
+/* Confirmación de borrado */
 .item-card__confirm {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 2px 2px 10px;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
+    gap: 8px;
+    padding: 4px 4px 4px 12px;
     background: #fef2f2;
-    font-size: 12px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    font-size: 13px;
     font-weight: 500;
     color: #b91c1c;
 }
 
 .item-card__confirm button {
-    padding: 3px 10px;
+    padding: 4px 10px;
     border: none;
     border-radius: 6px;
     font-family: inherit;
@@ -269,104 +256,65 @@
     cursor: pointer;
 }
 
-.item-card__confirm-yes { background: #dc2626; color: #ffffff; }
-.item-card__confirm-no  { background: #ffffff; color: #374151; }
+.item-card__confirm-yes { background: #dc2626; color: #fff; }
+.item-card__confirm-no  { background: #f3f4f6; color: #374151; }
 
-/* ── Estados vacío / cargando ── */
+/* ══════════════════════════════
+   ESTADOS VACÍO / CARGANDO
+══════════════════════════════ */
 .item-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 28px 16px;
+    gap: 10px;
+    padding: 60px 20px;
     border: 1px dashed #d1d5db;
-    border-radius: 12px;
+    border-radius: 14px;
     background: #ffffff;
     text-align: center;
-    color: #9ca3af;
+    color: #6b7280;
 }
 
 .item-empty h3 {
     margin: 0;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     color: #374151;
 }
 
 .item-empty p {
     margin: 0;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .item-loading {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 28px 16px;
-    font-size: 14px;
+    gap: 10px;
+    padding: 60px 20px;
     color: #6b7280;
 }
 
-.item-loading p {
-    margin: 0;
-}
-
-/* ══════════════════════════════════════════════
-   RESPONSIVE (según el ancho de la lista, no de la pantalla)
-══════════════════════════════════════════════ */
-
-/* Angosto: el valor y las acciones pasan debajo, en una sola fila */
-@container item-list (max-width: 520px) {
-    .item-card {
-        grid-template-columns: auto minmax(0, 1fr);
-        grid-template-areas:
-            "icon body"
-            "side side";
-        padding: 10px;
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media (max-width: 640px) {
+    .item-card__header { padding: 14px 16px; }
+    .item-card__body { padding: 14px 16px; }
+    .item-card__footer { padding: 12px 16px; }
+    
+    /* En móviles, apilamos el monto y los botones */
+    .item-card__footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
     }
-
-    .item-card__side {
-        flex-direction: row;
+    
+    .item-card__actions-wrap {
+        width: 100%;
         justify-content: space-between;
-        align-items: center;
-        padding-top: 8px;
-        border-top: 1px solid #f3f4f6;
     }
 
-    .item-card__amount {
-        display: flex;
-        align-items: baseline;
-        gap: 6px;
-        text-align: left;
-    }
-
-    .item-card__value-label {
-        display: inline;
-    }
-
-    .item-card__btn {
-        width: 34px;
-        height: 34px;
-    }
-}
-
-/* Muy angosto */
-@container item-list (max-width: 340px) {
-    .item-card {
-        gap: 6px 10px;
-    }
-
-    .item-card__icon {
-        width: 34px;
-        height: 34px;
-    }
-
-    .item-card__title {
-        font-size: 13.5px;
-    }
-
-    .item-card__value {
-        font-size: 15px;
-    }
+    .item-card__btn { flex: 1; }
 }

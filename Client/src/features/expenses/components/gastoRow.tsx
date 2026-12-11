@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ClipLoader } from "react-spinners";
-import type { GastoRowProps, IGasto } from "../types/gasto.type";
+import type { GastoRowProps } from "../types/gasto.type";
 import "../../../style/itemcard.css";
 
 type Tone = 'green' | 'blue' | 'red' | 'orange' | 'gray';
@@ -33,30 +33,12 @@ export const GastoRow = ({ gastos, loading, isGlobal, onEdit, onDelete }: GastoR
     if (!gastos.length) {
         return (
             <div className="item-empty">
-                <Wallet size={40} />
+                <Wallet size={64} />
                 <h3>Sin gastos registrados</h3>
                 <p>No hay gastos para esta categoría o período.</p>
             </div>
         );
     }
-
-    const renderPet = (gasto: IGasto) => {
-        if (!isGlobal || typeof gasto.petId !== 'object' || gasto.petId === null) return null;
-        const pet = gasto.petId;
-
-        return (
-            <span className="item-card__pet">
-                {pet.avatarUrl ? (
-                    <img src={pet.avatarUrl} alt={pet.name} className="item-card__pet-avatar" />
-                ) : (
-                    <span className="item-card__pet-avatar">
-                        {pet.type === 'dog' ? <Dog size={10} /> : <Cat size={10} />}
-                    </span>
-                )}
-                {pet.name}
-            </span>
-        );
-    };
 
     return (
         <div className="item-list">
@@ -66,78 +48,113 @@ export const GastoRow = ({ gastos, loading, isGlobal, onEdit, onDelete }: GastoR
 
                 return (
                     <article key={g._id} className={`item-card item-tone-${cat.tone}`}>
-                        <div className="item-card__icon">
-                            <Icon size={20} />
+                        
+                        {/* HEADER */}
+                        <div className="item-card__header">
+                            <div className="item-card__title-wrap">
+                                <div className="item-card__icon">
+                                    <Icon size={20} />
+                                </div>
+                                <h3 className="item-card__title">{g.descripcion}</h3>
+                            </div>
+                            <span className="item-card__tag">{cat.label}</span>
                         </div>
 
+                        {/* BODY */}
                         <div className="item-card__body">
-                            <div className="item-card__head">
-                                <h3 className="item-card__title">{g.descripcion}</h3>
-                                <span className="item-card__tag">{cat.label}</span>
-                            </div>
-
                             <div className="item-card__meta">
-                                <span className="item-card__chip">
-                                    <CalendarDays size={13} />
-                                    {new Date(g.fecha).toLocaleDateString('es-AR')}
-                                </span>
+                                {/* Fecha */}
+                                <div className="item-card__meta-item">
+                                    <div className="item-card__meta-icon">
+                                        <CalendarDays size={16} />
+                                    </div>
+                                    <div className="item-card__meta-text">
+                                        <span className="item-card__meta-label">Fecha</span>
+                                        <p>{new Date(g.fecha).toLocaleDateString('es-AR')}</p>
+                                    </div>
+                                </div>
 
+                                {/* Método de Pago */}
                                 {g.metodoPago && (
-                                    <span className="item-card__chip item-card__chip--cap">
-                                        <CreditCard size={13} />
-                                        {g.metodoPago}
-                                    </span>
+                                    <div className="item-card__meta-item">
+                                        <div className="item-card__meta-icon">
+                                            <CreditCard size={16} />
+                                        </div>
+                                        <div className="item-card__meta-text">
+                                            <span className="item-card__meta-label">Pago</span>
+                                            <p style={{ textTransform: 'capitalize' }}>{g.metodoPago}</p>
+                                        </div>
+                                    </div>
                                 )}
 
-                                {renderPet(g)}
+                                {/* Mascota (si es global) */}
+                                {isGlobal && typeof g.petId === 'object' && g.petId !== null && (
+                                    <div className="item-card__meta-item">
+                                        <div className="item-card__meta-icon">
+                                            {g.petId.avatarUrl ? (
+                                                <img 
+                                                    src={g.petId.avatarUrl} 
+                                                    alt={g.petId.name} 
+                                                    style={{width: '100%', height: '100%', borderRadius: '8px', objectFit: 'cover'}} 
+                                                />
+                                            ) : (
+                                                g.petId.type === 'dog' ? <Dog size={16} /> : <Cat size={16} />
+                                            )}
+                                        </div>
+                                        <div className="item-card__meta-text">
+                                            <span className="item-card__meta-label">Mascota</span>
+                                            <p>{g.petId.name}</p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
 
-                        <div className="item-card__side">
+                        {/* FOOTER */}
+                        <div className="item-card__footer">
                             <div className="item-card__amount">
                                 <p className="item-card__value">${g.monto.toLocaleString('es-AR')}</p>
+                                <span className="item-card__value-label">Total</span>
                             </div>
 
-                            {confirmId === g._id ? (
-                                <div className="item-card__confirm">
-                                    <span>¿Eliminar?</span>
-                                    <button
-                                        type="button"
-                                        className="item-card__confirm-yes"
-                                        onClick={() => { onDelete(g._id); setConfirmId(null); }}
-                                    >
-                                        Sí
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="item-card__confirm-no"
-                                        onClick={() => setConfirmId(null)}
-                                    >
-                                        No
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="item-card__actions">
-                                    <button
-                                        type="button"
-                                        className="item-card__btn item-card__btn--edit"
-                                        onClick={() => onEdit(g)}
-                                        title="Editar"
-                                        aria-label="Editar"
-                                    >
-                                        <Pencil size={15} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="item-card__btn item-card__btn--delete"
-                                        onClick={() => setConfirmId(g._id)}
-                                        title="Eliminar"
-                                        aria-label="Eliminar"
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </div>
-                            )}
+                            <div className="item-card__actions-wrap">
+                                {confirmId === g._id ? (
+                                    <div className="item-card__confirm">
+                                        <span>¿Eliminar?</span>
+                                        <button 
+                                            type="button" 
+                                            className="item-card__confirm-yes" 
+                                            onClick={() => { onDelete(g._id); setConfirmId(null); }}
+                                        >
+                                            Sí
+                                        </button>
+                                        <button 
+                                            type="button" 
+                                            className="item-card__confirm-no" 
+                                            onClick={() => setConfirmId(null)}
+                                        >
+                                            No
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <button 
+                                            type="button" 
+                                            className="item-card__btn item-card__btn--edit" 
+                                            onClick={() => onEdit(g)}
+                                        >
+                                            <Pencil size={16} /> Editar
+                                        </button>
+                                        <button 
+                                            type="button" 
+                                            className="item-card__btn item-card__btn--delete" 
+                                            onClick={() => setConfirmId(g._id)}
+                                        >
+                                            <Trash2 size={16} /> Eliminar
+                                        </button>
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </article>
                 );

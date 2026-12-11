@@ -10,6 +10,7 @@ import EventoPage from "../features/calendar/pages/eventoPage";
 import DashboardPage from "../features/dashboard/pages/dashboardPage";
 import AlimentacionPage from "../features/alimentacion/pages/alimentacionPage";
 import { LugarPage } from "../features/places/pages/lugarPage";
+import RacionPage from "../features/racion/racionPage";
 
 function Home({isAuthenticated, setIsAuthenticated}:AuthenticatedProps){
     if(!isAuthenticated){
@@ -30,6 +31,7 @@ function Home({isAuthenticated, setIsAuthenticated}:AuthenticatedProps){
                 <Route path='/historial' element={isAuthenticated ? <HistorialPage/> : <Navigate to='/' replace />}/>
                 <Route path='/spend' element={isAuthenticated ? <GastoPage/> : <Navigate to='/' replace />}/>
                 <Route path='/calendar' element={isAuthenticated ? <EventoPage/> : <Navigate to='/' replace />}/>
+                <Route path='/racion' element={isAuthenticated ? <RacionPage/> : <Navigate to='/' replace />}/>
                 <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace/>}/>
             </Routes>
         </>

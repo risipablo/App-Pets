@@ -26,6 +26,7 @@
 .menu-icon {
     display: flex;
     flex-direction: column;
+    margin: 0;
     cursor: pointer;
     justify-content: center;
     background-color: #ffffff;
@@ -35,6 +36,7 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     transition: all 0.2s;
     z-index: 1001;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .menu-icon:hover {
@@ -51,59 +53,71 @@
     width: 22px;
     background-color: #1D9E75;
     margin: 3px 0;
-    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
     border-radius: 2px;
 }
 
-.menu-icon.open span:nth-child(1) {
-    transform: rotate(45deg) translate(6px, 6px);
-}
-
-.menu-icon.open span:nth-child(2) {
+/* Con el menú abierto el botón se oculta: el menú tiene su propio botón para cerrar */
+.menu-icon.open {
     opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
-.menu-icon.open span:nth-child(3) {
-    transform: rotate(-45deg) translate(6px, -6px);
-}
-
+/* ── Fondo oscuro (aparece y desaparece con fade) ── */
 .navbar-overlay {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 999;
-    animation: fadeIn 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+.navbar-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
 }
 
-/* ── Menú lateral ── */
+/* ── Menú lateral (celular: entra desde la izquierda a toda la altura) ── */
 .menu {
+    --menu-width: min(85vw, 320px);
+
     display: flex;
     flex-direction: column;
     position: fixed;
-    left: 0;
     top: 0;
-    width: 280px;
+    left: 0;
+    width: var(--menu-width);
     height: 100vh;
+    height: 100dvh; /* alto real visible en celulares (descuenta la barra del navegador) */
     background: #ffffff;
     border-right: 1px solid #e5e7eb;
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease-in-out;
-    transform: translateX(-100%);
-    overflow-y: auto;
+    overflow: hidden;
+    overscroll-behavior: contain;
     z-index: 1000;
+
+    /* cerrado: fuera de pantalla, sin sombra y fuera del foco del teclado */
+    transform: translateX(-100%);
+    visibility: hidden;
+    will-change: transform;
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease,
+        visibility 0s linear 0.3s;
 }
 
 .menu.open {
     transform: translateX(0);
+    visibility: visible;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+    transition-delay: 0s;
 }
 
 .menu-header {
-    padding: 24px 24px 16px;
+    flex-shrink: 0;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 24px 16px;
     border-bottom: 1px solid #e5e7eb;
     display: flex;
     justify-content: space-between;
@@ -138,6 +152,7 @@
 
 /* ── Mascota seleccionada ── */
 .selected-pet-wrapper {
+    flex-shrink: 0;
     margin: 12px 16px;
 }
 
@@ -364,12 +379,15 @@
     color: #9ca3af;
 }
 
-/* ── Links ── */
+/* ── Links (esta zona hace scroll si la pantalla es baja; header y footer quedan fijos) ── */
 .menu-links {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 8px 0;
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .menu a {
@@ -404,9 +422,9 @@
 
 /* ── Footer / usuario ── */
 .menu-footer {
-    padding: 16px 20px;
+    flex-shrink: 0;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid #e5e7eb;
-    margin-top: auto;
 }
 
 .user-info {
@@ -458,20 +476,20 @@
 }
 
 /* ── Scrollbar ── */
-.menu::-webkit-scrollbar {
+.menu-links::-webkit-scrollbar {
     width: 6px;
 }
 
-.menu::-webkit-scrollbar-thumb {
+.menu-links::-webkit-scrollbar-thumb {
     background-color: #e5e7eb;
     border-radius: 10px;
 }
 
-.menu::-webkit-scrollbar-thumb:hover {
+.menu-links::-webkit-scrollbar-thumb:hover {
     background-color: #5DCAA5;
 }
 
-.menu::-webkit-scrollbar-track {
+.menu-links::-webkit-scrollbar-track {
     background-color: #ffffff;
 }
 
@@ -479,21 +497,30 @@ body.sidebar-open-mobile {
     overflow: hidden;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .menu,
+    .navbar-overlay {
+        transition-duration: 0.01ms;
+        transition-delay: 0s;
+    }
+}
+
 /* ══════════════════════════════
    RESPONSIVE
 ══════════════════════════════ */
+
+/* Escritorio: menú fijo siempre visible */
 @media (min-width: 951px) {
     .menu-icon {
         display: none;
     }
 
     .menu {
-        transform: translateX(0);
-        position: fixed;
-        left: 0;
-        top: 0;
-        height: 100vh;
         width: 260px;
+        transform: none;
+        visibility: visible;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+        transition: none;
     }
 
     .navbar-overlay {
@@ -513,17 +540,10 @@ body.sidebar-open-mobile {
     }
 }
 
+/* Celular y tablet: menú deslizable */
 @media (max-width: 950px) {
     .menu-icon {
         display: flex;
-    }
-
-    .menu {
-        transform: translateX(-100%);
-    }
-
-    .menu.open {
-        transform: translateX(0);
     }
 
     .close-btn-mobile {
@@ -532,13 +552,8 @@ body.sidebar-open-mobile {
 }
 
 @media (max-width: 480px) {
-    .menu {
-        width: 85%;
-        max-width: 300px;
-    }
-
     .menu-header {
-        padding: 18px 20px;
+        padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;
     }
 
     .menu-header h1 {
@@ -576,7 +591,7 @@ body.sidebar-open-mobile {
     }
 
     .menu-footer {
-        padding: 12px 16px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     }
 
     .user-avatar {

@@ -29,6 +29,20 @@ export function Navbar() {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // Con el menú abierto, la tecla Escape lo cierra
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setIsOpen(false);
+                document.body.classList.remove('sidebar-open-mobile');
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen]);
+
     const toggleMenu = () => {
         setIsOpen(!isOpen);
         if (!isOpen) {
@@ -93,23 +107,40 @@ export function Navbar() {
 
     return (
         <>
-            {isOpen && <div className="navbar-overlay" onClick={closeMenu}></div>}
+            {/* Siempre en el DOM: así el fondo también se desvanece al cerrar */}
+            <div
+                className={`navbar-overlay ${isOpen ? 'open' : ''}`}
+                onClick={closeMenu}
+                aria-hidden="true"
+            ></div>
 
             <nav>
                 <div className="container-navbar">
                     <div className="navbar">
-                        <div onClick={toggleMenu} className={`menu-icon ${isOpen ? 'open' : ''}`}>
+                        <button
+                            type="button"
+                            onClick={toggleMenu}
+                            className={`menu-icon ${isOpen ? 'open' : ''}`}
+                            aria-label="Abrir menú"
+                            aria-expanded={isOpen}
+                            aria-controls="app-menu"
+                        >
                             <span></span>
                             <span></span>
                             <span></span>
-                        </div>
+                        </button>
 
-                        <div className={`menu ${isOpen ? 'open' : ''}`}>
+                        <div id="app-menu" className={`menu ${isOpen ? 'open' : ''}`}>
                             <div className="menu-header">
                                 <div>
                                     <h1>My Pets</h1>
                                 </div>
-                                <button className="close-btn-mobile" onClick={closeMenu}>
+                                <button
+                                    type="button"
+                                    className="close-btn-mobile"
+                                    onClick={closeMenu}
+                                    aria-label="Cerrar menú"
+                                >
                                     <X size={24} />
                                 </button>
                             </div>
@@ -252,7 +283,7 @@ export function Navbar() {
                                     <span>Archivos</span>
                                 </NavLink>
 
-                                <NavLink to="/calculate" onClick={closeMenu} className={({ isActive }) => isActive ? 'active' : ''}>
+                                <NavLink to="/racion" onClick={closeMenu} className={({ isActive }) => isActive ? 'active' : ''}>
                                     <Calculator size={20} />
                                     <span>Calcular ración</span>
                                 </NavLink>

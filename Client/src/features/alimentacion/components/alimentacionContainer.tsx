@@ -3,24 +3,15 @@ import type { FormEvent } from "react";
 import { useAlimentacion } from "../hook/useAlimentacion";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClipLoader } from "react-spinners";
-import { Plus, X, Beef, Trash2, Pencil, Package, Clock } from "lucide-react";
+import { Plus, X, Beef, Trash2, Pencil, Package, Clock, Utensils } from "lucide-react";
 import type { IAlimentacion, AlimentacionFormData } from "../types/alimentacion.type";
+import "../style/alimentacion.css"
+import "../../enfermedades/style/enfermedad.css"
 
 const EMPTY_FORM: AlimentacionFormData = {
     marca: '', tipo: '', kilos: '', cantidadGramos: 0, vecesAlDia: 1, notas: ''
 };
 
-// Color del chip según el tipo de alimento
-const TIPOS: Record<string, { label: string; tone: string }> = {
-    seco:   { label: 'Seco',   tone: 'orange' },
-    humedo: { label: 'Húmedo', tone: 'blue' },
-    mixto:  { label: 'Mixto',  tone: 'purple' },
-    barf:   { label: 'BARF',   tone: 'red' },
-};
-
-const getTipo = (tipo: string) => TIPOS[tipo] ?? { label: tipo, tone: 'gray' };
-
-// Si el usuario ya escribió "15kg" no repetimos la unidad
 const formatKilos = (k: string) => (/kg/i.test(k) ? k : `${k}kg`);
 
 export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
@@ -63,91 +54,96 @@ export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
     };
 
     if (loading) {
-        return <div className="item-loading"><ClipLoader color="#1D9E75" size={36} /><p>Cargando...</p></div>;
+        return <div className="enfermedad-loading"><ClipLoader color="#1D9E75" size={36} /><p>Cargando...</p></div>;
     }
 
     const activa = alimentaciones.find(a => a.activo);
     const historial = alimentaciones.filter(a => !a.activo);
 
-    // La misma card para la dieta actual y para el historial
+    // RENDERIZADO DE LA TARJETA
     const renderItem = (a: IAlimentacion, featured: boolean) => {
-        const tipo = getTipo(a.tipo);
+        const tipo = a.tipo; // 'seco', 'humedo', etc.
 
         return (
             <article
                 key={a._id}
-                className={`item-card ${featured ? 'item-card--featured item-tone-green' : 'item-card--muted item-tone-gray'}`}
+                className={`alim-card ${featured ? 'alim-card--featured' : 'alim-card--history'}`}
             >
-                <div className="item-card__icon">
-                    <Beef size={20} />
+                <div className="alim-header">
+                    <div className="alim-title-group">
+                        <div className="alim-icon">
+                            <Beef size={22} />
+                        </div>
+                        <div>
+                            <h3 className="alim-brand">{a.marca}</h3>
+                        </div>
+                    </div>
+                    <span className={`alim-badge ${featured ? 'alim-badge--active' : 'alim-badge--history'}`}>
+                        {featured ? 'Activa' : 'Historial'}
+                    </span>
                 </div>
 
-                <div className="item-card__body">
-                    <div className="item-card__head">
-                        <h3 className="item-card__title">{a.marca}</h3>
-                        {featured && <span className="item-card__tag">Activa</span>}
+                <div className="alim-body">
+                    <span className={`alim-tipo alim-tipo--${tipo}`}>
+                        <Utensils size={14} />
+                        {tipo.charAt(0).toUpperCase() + tipo.slice(1)}
+                    </span>
+
+                    <div className="alim-info-row">
+                        <div className="alim-info">
+                            <span className="alim-info-label">Bolsa</span>
+                            <span className="alim-info-value"><Package size={14} style={{display:'inline', marginRight: 4, verticalAlign:'text-bottom'}}/> {formatKilos(a.kilos)}</span>
+                        </div>
+                        <div className="alim-info">
+                            <span className="alim-info-label">Frecuencia</span>
+                            <span className="alim-info-value"><Clock size={14} style={{display:'inline', marginRight: 4, verticalAlign:'text-bottom'}}/> {a.vecesAlDia} {a.vecesAlDia === 1 ? 'vez' : 'veces'} al día</span>
+                        </div>
                     </div>
 
-                    <div className="item-card__meta">
-                        <span className={`item-card__chip item-card__chip--tone item-tone-${tipo.tone}`}>
-                            {tipo.label}
-                        </span>
-                        <span className="item-card__chip">
-                            <Package size={13} />
-                            {formatKilos(a.kilos)}
-                        </span>
-                        <span className="item-card__chip">
-                            <Clock size={13} />
-                            {a.vecesAlDia} {a.vecesAlDia === 1 ? 'vez' : 'veces'} al día
-                        </span>
-                    </div>
-
-                    {a.notas && <p className="item-card__note">{a.notas}</p>}
+                    {a.notas && <p className="alim-notes">{a.notas}</p>}
                 </div>
 
-                <div className="item-card__side">
-                    <div className="item-card__amount">
-                        <p className="item-card__value">{a.cantidadGramos} g</p>
-                        <span className="item-card__value-label">por día</span>
+                <div className="alim-footer">
+                    <div className="alim-amount">
+                        <span className="alim-amount-value">{a.cantidadGramos}</span>
+                        <span className="alim-amount-label">g / día</span>
                     </div>
 
                     {confirmId === a._id ? (
-                        <div className="item-card__confirm">
+                        <div className="alim-confirm">
                             <span>¿Eliminar?</span>
                             <button
                                 type="button"
-                                className="item-card__confirm-yes"
+                                className="alim-confirm-yes"
                                 onClick={() => { deleteAlimentacion(a._id); setConfirmId(null); }}
                             >
                                 Sí
                             </button>
                             <button
                                 type="button"
-                                className="item-card__confirm-no"
+                                className="alim-confirm-no"
                                 onClick={() => setConfirmId(null)}
                             >
                                 No
                             </button>
                         </div>
                     ) : (
-                        <div className="item-card__actions">
+                        <div className="alim-actions">
                             <button
                                 type="button"
-                                className="item-card__btn item-card__btn--edit"
+                                className="alim-btn alim-btn--edit"
                                 onClick={() => handleOpenEdit(a)}
                                 title="Editar"
-                                aria-label="Editar"
                             >
-                                <Pencil size={15} />
+                                <Pencil size={16} />
                             </button>
                             <button
                                 type="button"
-                                className="item-card__btn item-card__btn--delete"
+                                className="alim-btn alim-btn--delete"
                                 onClick={() => setConfirmId(a._id)}
                                 title="Eliminar"
-                                aria-label="Eliminar"
                             >
-                                <Trash2 size={15} />
+                                <Trash2 size={16} />
                             </button>
                         </div>
                     )}
@@ -160,33 +156,31 @@ export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
         <>
             <div className="enfermedad-toolbar">
                 <button className="btn-add-enfermedad" onClick={handleOpenAdd} type="button">
-                    <Plus size={18} /><span>Actualizar dieta</span>
+                    <Plus size={18} /><span>Agregar alimento</span>
                 </button>
             </div>
 
-            {/* Dieta actual */}
-            <h3 className="item-heading">Dieta actual</h3>
+            <h3 className="alim-section-title">Dieta actual</h3>
             {activa ? (
-                <div className="item-list">{renderItem(activa, true)}</div>
+                <div className="alim-grid">{renderItem(activa, true)}</div>
             ) : (
-                <div className="item-empty">
+                <div className="enfermedad-empty" style={{ padding: '40px 20px' }}>
                     <Beef size={40} />
                     <h3>Sin dieta registrada</h3>
-                    <p>Registrá la dieta actual de tu mascota</p>
+                    <p>Hacé clic en "Agregar alimento" para empezar.</p>
                 </div>
             )}
 
-            {/* Historial */}
             {historial.length > 0 && (
                 <>
-                    <h3 className="item-heading">Historial de dietas <span>{historial.length}</span></h3>
-                    <div className="item-list">
+                    <h3 className="alim-section-title">Historial <span>{historial.length}</span></h3>
+                    <div className="alim-grid">
                         {historial.map(h => renderItem(h, false))}
                     </div>
                 </>
             )}
 
-            {/* Modal */}
+            {/* EL MODAL SIGUE USANDO LAS CLASES DE ENFERMEDAD.CSS */}
             <AnimatePresence>
                 {open && (
                     <motion.div className="enfermedad-modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

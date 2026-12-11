@@ -110,16 +110,26 @@
 .enfermedad-resumen-green .enfermedad-resumen-icon { background: #dcfce7; color: #16a34a; }
 .enfermedad-resumen-value { font-size: 22px; font-weight: 700; margin: 0; color: #111827; }
 .enfermedad-resumen-label { font-size: 12px; margin: 0; color: #6b7280; }
+.enfermedad-btn-view { background: #eff6ff; color: #2563eb; }
+.enfermedad-btn-view:hover { background: #dbeafe; }
 
 .enfermedad-toolbar { margin-bottom: 16px; }
 
 /* ══════════════════════════════
    LISTA: una card debajo de otra
 ══════════════════════════════ */
-.enfermedad-list {
+/* .enfermedad-list {
     display: flex;
     flex-direction: column;
     gap: 16px;
+} */
+
+.enfermedad-grid {
+    margin: 3rem auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+ 
 }
 
 /* ══════════════════════════════

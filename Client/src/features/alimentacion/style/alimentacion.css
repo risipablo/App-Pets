@@ -1,0 +1,378 @@
+/* ══════════════════════════════════════════════
+   ALIMENTACIÓN · mobile first
+   Puntos de corte: 480px (celular grande) · 640px (tablet)
+══════════════════════════════════════════════ */
+
+.alim-grid,
+.alim-grid *,
+.alim-grid *::before,
+.alim-grid *::after,
+.alim-section-title {
+    box-sizing: border-box;
+}
+
+/* ══════════════════════════════
+   CONTENEDOR (Grid de columnas)
+══════════════════════════════ */
+.alim-grid {
+    display: grid;
+    /* min(100%, 300px): nunca se pasa del ancho de la pantalla */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+/* ══════════════════════════════
+   TARJETA BASE
+══════════════════════════════ */
+.alim-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Un sutil borde superior de color para destacar */
+.alim-card--featured {
+    border-top: 4px solid #1D9E75;
+}
+
+.alim-card--history {
+    border-top: 4px solid #d1d5db;
+    background: #fafafa;
+}
+
+/* ══════════════════════════════
+   HEADER (Marca e ícono)
+══════════════════════════════ */
+.alim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.alim-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.alim-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.alim-card--history .alim-icon {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.alim-brand {
+    margin: 0;
+    font-size: clamp(16px, 4.5vw, 18px);
+    font-weight: 700;
+    color: #111827;
+    overflow-wrap: anywhere;
+}
+
+.alim-badge {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.alim-badge--active  { background: #dcfce7; color: #15803d; }
+.alim-badge--history { background: #e5e7eb; color: #4b5563; }
+
+/* ══════════════════════════════
+   BODY (Tipo de alimento y detalles)
+══════════════════════════════ */
+.alim-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* Pills de tipo (Seco, Húmedo, etc) */
+.alim-tipo {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.alim-tipo--seco   { background: #fef3c7; color: #b45309; }
+.alim-tipo--humedo { background: #dbeafe; color: #1d4ed8; }
+.alim-tipo--mixto  { background: #ede9fe; color: #6d28d9; }
+.alim-tipo--barf   { background: #fee2e2; color: #b91c1c; }
+
+/* Info en fila (Bolsa y Veces al día): si no entra, pasa a la línea de abajo */
+.alim-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.alim-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.alim-info-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+}
+
+.alim-info-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #374151;
+    overflow-wrap: anywhere;
+}
+
+/* Notas */
+.alim-notes {
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    font-size: 13px;
+    font-style: italic;
+    color: #92400e;
+    overflow-wrap: anywhere;
+}
+
+/* ══════════════════════════════
+   FOOTER (Ración total y Botones)
+══════════════════════════════ */
+.alim-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 12px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px dashed #e5e7eb;
+}
+
+.alim-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+}
+
+.alim-amount-value {
+    font-size: clamp(20px, 6vw, 24px);
+    font-weight: 800;
+    line-height: 1;
+    color: #111827;
+}
+
+.alim-amount-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+/* Botones de acción minimalistas */
+.alim-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.alim-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: #f3f4f6;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+/* Confirmación de borrado */
+.alim-confirm {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+    padding: 4px 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+}
+
+.alim-confirm span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b91c1c;
+}
+
+.alim-confirm button {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.alim-confirm-yes { background: #dc2626; color: #ffffff; }
+.alim-confirm-no  { background: #ffffff; color: #374151; }
+
+/* Títulos de sección */
+.alim-section-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 12px;
+    font-size: clamp(16px, 4.5vw, 18px);
+    font-weight: 700;
+    color: #111827;
+}
+
+.alim-section-title:first-of-type {
+    margin-top: 0;
+}
+
+.alim-section-title span {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+/* ══════════════════════════════
+   Solo en dispositivos con mouse
+══════════════════════════════ */
+@media (hover: hover) {
+    .alim-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .alim-btn--edit:hover   { background: #e0f2fe; color: #0284c7; }
+    .alim-btn--delete:hover { background: #fee2e2; color: #dc2626; }
+}
+
+/* Pantallas táctiles: botones más grandes para tocar */
+@media (pointer: coarse) {
+    .alim-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .alim-confirm button {
+        padding: 8px 12px;
+    }
+}
+
+/* ══════════════════════════════════════════════
+   480px · celular grande
+══════════════════════════════════════════════ */
+@media (min-width: 480px) {
+    .alim-card {
+        padding: 16px;
+    }
+}
+
+/* ══════════════════════════════════════════════
+   640px · tablet y escritorio (diseño original)
+══════════════════════════════════════════════ */
+@media (min-width: 640px) {
+    .alim-grid {
+        gap: 20px;
+    }
+
+    .alim-card {
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .alim-footer {
+        padding-top: 16px;
+        flex-wrap: nowrap;
+    }
+
+    .alim-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .alim-section-title {
+        margin: 32px 0 16px;
+    }
+
+    .alim-section-title:first-of-type {
+        margin-top: 0;
+    }
+
+    .alim-confirm button {
+        padding: 4px 8px;
+    }
+}
+
+/* Los botones táctiles mantienen su tamaño cómodo también en tablet */
+@media (min-width: 640px) and (pointer: coarse) {
+    .alim-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .alim-confirm button {
+        padding: 8px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alim-card,
+    .alim-btn {
+        transition: none;
+    }
+}
