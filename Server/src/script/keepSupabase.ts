@@ -35,7 +35,7 @@ async function KeepSupabase() {
         return true
     }
         catch (error) {
-        console.error('Error en keepSupabase:', error.message);
+        console.error('Error en keepSupabase:', error instanceof Error ? error.message : String(error));
         return false;
     }
 }
