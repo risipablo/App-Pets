@@ -26,7 +26,7 @@ app.use(express.json());
 app.use(bodyParser.json());
 
 const corsOptions = {
-    origin: ['http://localhost:5173','https://app-pets-aslo.onrender.com'],
+    origin: ['http://localhost:5173','https://app-mascotas-o8ki.onrender.com','https://app-pets-three.vercel.app'],
     optionsSuccessStatus: 200,
     methods: 'GET,POST,DELETE,PUT,PATCH',
     credentials: true,
