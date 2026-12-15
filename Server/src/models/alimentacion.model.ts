@@ -10,7 +10,8 @@ const alimentacionSchema = new Schema<IAlimentacion>(
         kilos: { type: String, required: true, trim: true },
         cantidadGramos: { type: Number, required: true, min: 0 },
         vecesAlDia: { type: Number, required: true, min: 1 },
-        notas: { type: String, trim: true }
+        notas: { type: String, trim: true },
+        activo: {type:Boolean, default:false}
     },
     { timestamps: true }
 );

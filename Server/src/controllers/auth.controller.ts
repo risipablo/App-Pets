@@ -83,11 +83,11 @@ export const loginUser = async (req:Request,res:Response) => {
 }
 
 
-export const logoutUser = (req:Request, res:Response) => {
-    res.clearCookie('token',{
+export const logoutUser = (req: Request, res: Response) => {
+    res.clearCookie('token', {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-    })
-    res.json({ message: 'Success logout'})
-}
+    });
+    return res.status(200).json({ message: "Sesión cerrada correctamente" });
+};

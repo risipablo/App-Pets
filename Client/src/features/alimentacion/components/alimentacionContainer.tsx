@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useAlimentacion } from "../hook/useAlimentacion";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClipLoader } from "react-spinners";
-import { Plus, X, Beef, Trash2, Pencil, Package, Clock, Utensils } from "lucide-react";
+import { Plus, X, Beef, Trash2, Pencil, Package, Clock, Utensils, CheckCircle2, RotateCcw } from "lucide-react";
 import type { IAlimentacion, AlimentacionFormData } from "../types/alimentacion.type";
 import "../style/alimentacion.css"
 import "../../enfermedades/style/enfermedad.css"
@@ -15,7 +15,8 @@ const EMPTY_FORM: AlimentacionFormData = {
 const formatKilos = (k: string) => (/kg/i.test(k) ? k : `${k}kg`);
 
 export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
-    const { alimentaciones, loading, addAlimentacion, editAlimentacion, deleteAlimentacion } = useAlimentacion(petId);
+    // 🔥 Agregamos toggleAlimentacion
+    const { alimentaciones, loading, addAlimentacion, editAlimentacion, toggleAlimentacion, deleteAlimentacion } = useAlimentacion(petId);
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<IAlimentacion | null>(null);
     const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -57,12 +58,12 @@ export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
         return <div className="enfermedad-loading"><ClipLoader color="#1D9E75" size={36} /><p>Cargando...</p></div>;
     }
 
-    const activa = alimentaciones.find(a => a.activo);
+    
+    const activas = alimentaciones.filter(a => a.activo);
     const historial = alimentaciones.filter(a => !a.activo);
 
-    // RENDERIZADO DE LA TARJETA
     const renderItem = (a: IAlimentacion, featured: boolean) => {
-        const tipo = a.tipo; // 'seco', 'humedo', etc.
+        const tipo = a.tipo;
 
         return (
             <article
@@ -129,6 +130,17 @@ export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
                         </div>
                     ) : (
                         <div className="alim-actions">
+                            {/* 🔥 BOTÓN PARA ACTIVAR/DESACTIVAR */}
+                            <button
+                                type="button"
+                                className={`alim-btn ${featured ? 'alim-btn--deactivate' : 'alim-btn--activate'}`}
+                                onClick={() => toggleAlimentacion(a._id, !featured)}
+                                title={featured ? "Mover al historial" : "Marcar como activa"}
+                                style={{ color: featured ? '#ea580c' : '#16a34a', background: featured ? '#fff7ed' : '#f0fdf4' }}
+                            >
+                                {featured ? <RotateCcw size={16} /> : <CheckCircle2 size={16} />}
+                            </button>
+
                             <button
                                 type="button"
                                 className="alim-btn alim-btn--edit"
@@ -160,13 +172,15 @@ export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
                 </button>
             </div>
 
-            <h3 className="alim-section-title">Dieta actual</h3>
-            {activa ? (
-                <div className="alim-grid">{renderItem(activa, true)}</div>
+            <h3 className="alim-section-title">Dietas Activas</h3>
+            {activas.length > 0 ? (
+                <div className="alim-grid">
+                    {activas.map(a => renderItem(a, true))}
+                </div>
             ) : (
                 <div className="enfermedad-empty" style={{ padding: '40px 20px' }}>
                     <Beef size={40} />
-                    <h3>Sin dieta registrada</h3>
+                    <h3>Sin dietas activas</h3>
                     <p>Hacé clic en "Agregar alimento" para empezar.</p>
                 </div>
             )}
@@ -180,7 +194,7 @@ export const AlimentacionContainer = ({ petId }: { petId: string | null }) => {
                 </>
             )}
 
-            {/* EL MODAL SIGUE USANDO LAS CLASES DE ENFERMEDAD.CSS */}
+            {/* MODAL (Sin cambios) */}
             <AnimatePresence>
                 {open && (
                     <motion.div className="enfermedad-modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

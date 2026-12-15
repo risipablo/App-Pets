@@ -1,61 +1,45 @@
-import { useState } from "react";
-import type { UseAuthReturn } from "../../../types/authenticated.types";
-import { useNavigate } from "react-router-dom";
-import type { LoginData, RegisterData } from "../types/type.auth";
-import authservice from "../service/authService";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useCallback } from "react";
+import axiosInstance from "../../../utils/axiosIntance";
+import type { AuthResponse, LoginData, RegisterData } from "../types/type.auth";
 
-export const UseAuth = ():UseAuthReturn => {
+export const UseAuth = () => {
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
 
-    const [loading, setLoading] = useState<boolean>(false)
-    const [error, setError] = useState<string>('')
-    const [success, setSuccess] = useState<string>('')
-
-    const navigate = useNavigate()
-
-    const register = async (userData: RegisterData): Promise<void> => {
-        setLoading(true)
-        setError('')
-        setSuccess('')
-
-        try{
-            const data = await authservice.register(userData)
-            setSuccess(data.message || 'Registro exitoso. Por favor verifica tu email.');
-            setTimeout(() => navigate('/login'),3000)
-        } catch(err){
-            setError((err as Error).message)
-            throw err    
+    const login = useCallback(async (data: LoginData): Promise<AuthResponse | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            const res = await axiosInstance.post("/api/auth/login", data, { withCredentials: true });
+            if (res.data?.token) {
+                localStorage.setItem("token", res.data.token);
+            }
+            return res.data;
+        } catch (err: any) {
+            setError(err?.response?.data?.error || "Error al iniciar sesión");
+            return null;
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    }, []);
 
-    const login = async(credentials: LoginData) : Promise<void> =>{
-        setLoading(true)
-        setError('')
-
-        try{
-            const data = await authservice.Login(credentials)
-            setSuccess(data.message || 'Login exitoso')
-            
-            setTimeout(() => {
-               navigate('/dashboard') 
-            }, 1000);
-
-        } catch (err){
-            setError((err as Error).message)
-            throw err
+    const register = useCallback(async (data: RegisterData): Promise<boolean> => {
+        setLoading(true);
+        setError(null);
+        setSuccess(null);
+        try {
+            const res = await axiosInstance.post("/api/auth/register", data);
+            setSuccess(res.data?.message || "Registro exitoso");
+            return true;
+        } catch (err: any) {
+            setError(err?.response?.data?.error || "Error al registrarse");
+            return false;
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    }, []);
 
-    return{
-        loading,
-        login,
-        setLoading,
-        error,
-        success,
-        register,
-        
-    }
-}
+    return { loading, error, success, login, register };
+};

@@ -11,6 +11,7 @@ import eventoRouter from './routes/evento.routes'
 import dashboardRouter from "./routes/dashboard.routes";
 import alimentacionRouter from './routes/alimentacion.routes'
 import lugarRouter from './routes/place.routes'
+import userRouter from './routes/user.routes'
 import validateRouter from "./routes/validate.routes"
 import healthRouter from "./routes/health.routes"
 import authRouter from "./routes/auth.routes"
@@ -43,6 +44,7 @@ app.use('/api/pet', alimentacionRouter);
 app.use('/api/pet', lugarRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/auth', authRouter)
+app.use('/api/user', userRouter);
 app.use('/api/auth', validateRouter)
 app.use('/api/auth', healthRouter)
 

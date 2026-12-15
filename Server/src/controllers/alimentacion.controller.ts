@@ -31,7 +31,7 @@ export const addAlimentacion = async (req: IUserRequest, res: Response) => {
         if (!(await validarMascota(petId, userId))) return res.status(404).json({ error: "Mascota no autorizada" });
 
         const nuevo = new alimentacionModel({
-            userId, petId, marca, tipo, kilos, cantidadGramos, vecesAlDia, notas: notas || null
+            userId, petId, marca, tipo, kilos, cantidadGramos, vecesAlDia, notas: notas || null, activo:true
         });
         const result = await nuevo.save();
         return res.status(201).json(result);
@@ -75,6 +75,28 @@ export const editAlimentacion = async (req: IUserRequest, res: Response) => {
         return res.status(500).json({ error: "Internal server error" });
     }
 };
+
+export const toggleAlimentacion = async (req:IUserRequest,res:Response) => {
+    const userId = req.user?._id
+    if (!userId) return res.status(401).json({ error: "Not authorized" });
+
+    const {id} = req.params
+    const {activo} = req.body
+
+    try{
+        const updated = await alimentacionModel.findOneAndUpdate(
+            {_id:id, userId},
+            {activo},
+            {returnDocument: 'after'}
+        )
+        if (!updated) return res.status(404).json({ error: "Registro no encontrado" });
+        return res.json(updated);
+    } catch(err:any){
+        return res.status(500).json({error: 'Internal server error'})
+    }
+
+}
+
 
 export const deleteAlimentacion = async (req: IUserRequest, res: Response) => {
     const userId = req.user?._id;

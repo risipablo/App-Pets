@@ -1,15 +1,27 @@
 import type { AuthButtonProps } from "../types/type.auth";
 
+
+type Props = AuthButtonProps & {
+    variant?: 'primary' | 'ghost';
+    onClick?: () => void;
+    disabled?: boolean;
+};
+
 export const AuthButton = ({
     loading,
     text,
-    type
-}:AuthButtonProps) => {
+    type,
+    variant = 'primary',
+    onClick,
+    disabled,
+}:Props) => {
 
     return(
         <button
             type={type}
-            disabled={loading}
+            className={`auth-btn ${variant === 'ghost' ? 'auth-btn--ghost' : ''}`}
+            onClick={onClick}
+            disabled={loading || disabled}
         >
       {loading ? (
           <span className="button-loading">

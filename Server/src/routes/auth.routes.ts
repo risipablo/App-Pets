@@ -1,13 +1,11 @@
-
-import {Router} from 'express'
-import { loginUser, logoutUser, registerUser } from "../controllers/auth.controller";
+import { Router } from "express";
+import { loginUser, logoutUser, registerUser, loginLimiter } from "../controllers/auth.controller";
 import { protect } from "../middlewares/authMiddleware";
 
+const router = Router();
 
-const router = Router()
+router.post("/register", registerUser);
+router.post("/login", loginLimiter, loginUser);
+router.post("/logout", protect, logoutUser);
 
-router.post('/register', registerUser)
-router.post('/login', loginUser)
-router.post('/logout', protect, logoutUser)
-
-export default router
+export default router;

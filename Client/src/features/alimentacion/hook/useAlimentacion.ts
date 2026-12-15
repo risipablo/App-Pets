@@ -47,6 +47,16 @@ export const useAlimentacion = (petId: string | null) => {
         }
     }, []);
 
+    const toggleAlimentacion = useCallback(async (id: string, activo: boolean) => {
+        try {
+            const res = await axiosInstance.patch(`/api/pet/alimentacion/${id}/toggle`, { activo });
+            setAlimentaciones(prev => prev.map(a => a._id === id ? res.data : a));
+            toast.success(activo ? 'Dieta activada' : 'Dieta enviada a historial');
+        } catch { 
+            toast.error('Error al cambiar estado'); 
+        }
+    }, []);
+
     const deleteAlimentacion = useCallback(async (id: string) => {
         try {
             await axiosInstance.delete(`/api/pet/alimentacion/${id}`);
@@ -57,5 +67,5 @@ export const useAlimentacion = (petId: string | null) => {
         }
     }, []);
 
-    return { alimentaciones, loading, addAlimentacion, editAlimentacion, deleteAlimentacion };
+    return { alimentaciones, loading, addAlimentacion, editAlimentacion, toggleAlimentacion,deleteAlimentacion };
 };
