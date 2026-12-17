@@ -91,6 +91,8 @@ export const HistorialForm = ({ editingHistorial, onSave, onCancel }: Props) => 
                                             <option value="consulta">Consulta</option>
                                             <option value="vacuna">Vacuna</option>
                                             <option value="cirugia">Cirugía</option>
+                                            <option value="pastilla">Pastilla</option>
+                                            <option value="pipeta">Pipeta</option>
                                             <option value="desparasitacion">Desparasitación</option>
                                             <option value="control">Control</option>
                                             <option value="otro">Otro</option>

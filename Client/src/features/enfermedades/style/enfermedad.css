@@ -442,3 +442,29 @@
 .tipo-desparasitacion { background: #ffedd5; color: #ea580c; }
 .tipo-control         { background: #ede9fe; color: #7c3aed; }
 .tipo-otro            { background: #f3f4f6; color: #4b5563; }
+
+.historial-select-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #1D9E75;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.enfermedad-card--selected {
+    border-color: #1D9E75;
+    box-shadow: 0 0 0 2px rgba(29, 158, 117, 0.25);
+}
+
+@media (max-width: 640px) {
+    .enfermedad-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .enfermedad-toolbar .enfermedad-btn-action,
+    .enfermedad-toolbar .btn-add-enfermedad {
+        width: 100%;
+        justify-content: center;
+    }
+}

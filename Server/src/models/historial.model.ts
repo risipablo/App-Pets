@@ -1,15 +1,14 @@
 import mongoose, { Schema, model } from "mongoose";
-import { IHistorial } from "../types/food.history.type";
-
+import { IHistorial } from "../types/history.type";
 
 const historialSchema = new Schema<IHistorial>(
     {
         userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
         petId: { type: Schema.Types.ObjectId, ref: "Pet", required: true, index: true },
-        tipo: { 
-            type: String, 
-            enum: ["consulta", "vacuna", "cirugia", "desparasitacion", "control", "otro"], 
-            required: true 
+        tipo: {
+            type: String,
+            enum: ["consulta", "vacuna", "cirugia", "pastilla", "pipeta", "desparasitacion", "control", "otro"],
+            required: true,
         },
         titulo: { type: String, required: true, trim: true },
         descripcion: { type: String, trim: true },

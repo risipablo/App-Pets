@@ -3,20 +3,29 @@ import { Pencil, Trash2, ClipboardClock, Eye, Syringe, Stethoscope, Scissors, Bu
 import { ClipLoader } from "react-spinners";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HistorialRowProps, IHistorial } from "../types/historial.type";
+import { formatDate } from "../../../components/utils/dateUtils";
 
+interface Props extends HistorialRowProps {
+    selectedIds: string[];
+    onToggleSelect: (id: string) => void;
+}
 
 const getTipoInfo = (tipo: string) => {
     switch (tipo) {
-        case 'consulta': return { label: 'Consulta', icon: Stethoscope, class: 'consulta' };
-        case 'vacuna': return { label: 'Vacuna', icon: Syringe, class: 'vacuna' };
-        case 'cirugia': return { label: 'Cirugía', icon: Scissors, class: 'cirugia' };
-        case 'desparasitacion': return { label: 'Desparasitación', icon: Bug, class: 'desparasitacion' };
-        case 'control': return { label: 'Control', icon: ClipboardClock, class: 'control' };
-        default: return { label: 'Otro', icon: Ellipsis, class: 'otro' };
+        case "consulta": return { label: "Consulta", icon: Stethoscope, class: "consulta" };
+        case "vacuna": return { label: "Vacuna", icon: Syringe, class: "vacuna" };
+        case "cirugia": return { label: "Cirugía", icon: Scissors, class: "cirugia" };
+        case "pastilla": return { label: "Pastilla", icon: Scissors, class: "pastilla" };
+        case "pipeta": return { label: "Pipeta", icon: Scissors, class: "pipeta" };
+        case "desparasitacion": return { label: "Desparasitación", icon: Bug, class: "desparasitacion" };
+        case "control": return { label: "Control", icon: ClipboardClock, class: "control" };
+        default: return { label: "Otro", icon: Ellipsis, class: "otro" };
     }
 };
 
-export const HistorialRow = ({ historial, loading, onEdit, onDelete }: HistorialRowProps) => {
+export const HistorialRow = ({
+    historial, loading, onEdit, onDelete, selectedIds, onToggleSelect,
+}: Props) => {
     const [confirmId, setConfirmId] = useState<string | null>(null);
     const [viewing, setViewing] = useState<IHistorial | null>(null);
 
@@ -40,12 +49,22 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                 {historial.map((h) => {
                     const tipoInfo = getTipoInfo(h.tipo);
                     const Icon = tipoInfo.icon;
+                    const isSelected = selectedIds.includes(h._id);
 
                     return (
-                        <div key={h._id} className={`enfermedad-card enfermedad-card--${tipoInfo.class}`}>
-                            
+                        <div
+                            key={h._id}
+                            className={`enfermedad-card enfermedad-card--${tipoInfo.class} ${isSelected ? "enfermedad-card--selected" : ""}`}
+                        >
                             <div className="enfermedad-card-header">
                                 <div className="enfermedad-card-title">
+                                    <input
+                                        type="checkbox"
+                                        className="historial-select-checkbox"
+                                        checked={isSelected}
+                                        onChange={() => onToggleSelect(h._id)}
+                                        aria-label={`Seleccionar ${h.titulo}`}
+                                    />
                                     <div className="enfermedad-card-icon">
                                         <Icon size={20} />
                                     </div>
@@ -62,7 +81,7 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                                         <div className="enfermedad-meta-icon"><CalendarDays size={16} /></div>
                                         <div className="enfermedad-meta-text">
                                             <span className="enfermedad-meta-label">Fecha</span>
-                                            <p>{new Date(h.fecha).toLocaleDateString('es-AR')}</p>
+                                            <p>{formatDate(h.fecha?.toString() || "")}</p>
                                         </div>
                                     </div>
 
@@ -81,7 +100,7 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                                             <div className="enfermedad-meta-icon"><DollarSign size={16} /></div>
                                             <div className="enfermedad-meta-text">
                                                 <span className="enfermedad-meta-label">Costo</span>
-                                                <p>${h.costo.toLocaleString('es-AR')}</p>
+                                                <p>${h.costo.toLocaleString("es-AR")}</p>
                                             </div>
                                         </div>
                                     ) : null}
@@ -98,19 +117,18 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                             </div>
 
                             <div className="enfermedad-card-footer">
-                                {/* Botón Ver (Nuevo) */}
-                                <button 
-                                    className="enfermedad-btn-action enfermedad-btn-view" 
-                                    onClick={() => setViewing(h)} 
+                                <button
+                                    className="enfermedad-btn-action enfermedad-btn-view"
+                                    onClick={() => setViewing(h)}
                                     type="button"
                                     title="Ver detalles"
                                 >
                                     <Eye size={16} /> Ver
                                 </button>
 
-                                <button 
-                                    className="enfermedad-btn-action enfermedad-btn-edit" 
-                                    onClick={() => onEdit(h)} 
+                                <button
+                                    className="enfermedad-btn-action enfermedad-btn-edit"
+                                    onClick={() => onEdit(h)}
                                     type="button"
                                 >
                                     <Pencil size={16} /> Editar
@@ -119,11 +137,25 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                                 {confirmId === h._id ? (
                                     <div className="enfermedad-confirm">
                                         <span>¿Eliminar?</span>
-                                        <button className="enfermedad-btn-action enfermedad-btn-danger" onClick={() => { onDelete(h._id); setConfirmId(null); }}>Sí</button>
-                                        <button className="enfermedad-btn-action enfermedad-btn-cancel" onClick={() => setConfirmId(null)}>No</button>
+                                        <button
+                                            className="enfermedad-btn-action enfermedad-btn-danger"
+                                            onClick={() => { onDelete(h._id); setConfirmId(null); }}
+                                        >
+                                            Sí
+                                        </button>
+                                        <button
+                                            className="enfermedad-btn-action enfermedad-btn-cancel"
+                                            onClick={() => setConfirmId(null)}
+                                        >
+                                            No
+                                        </button>
                                     </div>
                                 ) : (
-                                    <button className="enfermedad-btn-action enfermedad-btn-delete" onClick={() => setConfirmId(h._id)} type="button">
+                                    <button
+                                        className="enfermedad-btn-action enfermedad-btn-delete"
+                                        onClick={() => setConfirmId(h._id)}
+                                        type="button"
+                                    >
                                         <Trash2 size={16} /> Eliminar
                                     </button>
                                 )}
@@ -133,22 +165,21 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                 })}
             </div>
 
-            {/* MODAL DE VISUALIZACIÓN (Ver) */}
             <AnimatePresence>
                 {viewing && (
-                    <motion.div 
-                        className="enfermedad-modal-overlay" 
-                        initial={{ opacity: 0 }} 
-                        animate={{ opacity: 1 }} 
+                    <motion.div
+                        className="enfermedad-modal-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setViewing(null)}
                     >
-                        <motion.div 
-                            className="enfermedad-modal-content" 
-                            initial={{ scale: 0.8, opacity: 0 }} 
-                            animate={{ scale: 1, opacity: 1 }} 
-                            exit={{ scale: 0.8, opacity: 0 }} 
-                            onClick={e => e.stopPropagation()}
+                        <motion.div
+                            className="enfermedad-modal-content"
+                            initial={{ scale: 0.8, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.8, opacity: 0 }}
+                            onClick={(e) => e.stopPropagation()}
                         >
                             <div className="enfermedad-modal-header">
                                 <div className={`enfermedad-modal-icon enfermedad-card--${getTipoInfo(viewing.tipo).class}`}>
@@ -159,9 +190,15 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                                 </div>
                                 <div>
                                     <h3>{viewing.titulo}</h3>
-                                    <h5>{getTipoInfo(viewing.tipo).label} • {new Date(viewing.fecha).toLocaleDateString('es-AR')}</h5>
+                                    <h5>
+                                        {getTipoInfo(viewing.tipo).label} • {formatDate(viewing.fecha?.toString() || "")}
+                                    </h5>
                                 </div>
-                                <button type="button" className="enfermedad-modal-close" onClick={() => setViewing(null)}>
+                                <button
+                                    type="button"
+                                    className="enfermedad-modal-close"
+                                    onClick={() => setViewing(null)}
+                                >
                                     <X size={22} />
                                 </button>
                             </div>
@@ -191,7 +228,7 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                                             <div className="enfermedad-meta-icon"><DollarSign size={16} /></div>
                                             <div className="enfermedad-meta-text">
                                                 <span className="enfermedad-meta-label">Costo</span>
-                                                <p>${viewing.costo.toLocaleString('es-AR')}</p>
+                                                <p>${viewing.costo.toLocaleString("es-AR")}</p>
                                             </div>
                                         </div>
                                     ) : null}
@@ -205,10 +242,10 @@ export const HistorialRow = ({ historial, loading, onEdit, onDelete }: Historial
                                 )}
                             </div>
 
-                            <div className="enfermedad-modal-actions" style={{ padding: '0 20px 20px' }}>
-                                <button 
-                                    type="button" 
-                                    className="enfermedad-btn enfermedad-btn-secondary" 
+                            <div className="enfermedad-modal-actions" style={{ padding: "0 20px 20px" }}>
+                                <button
+                                    type="button"
+                                    className="enfermedad-btn enfermedad-btn-secondary"
                                     onClick={() => setViewing(null)}
                                 >
                                     Cerrar

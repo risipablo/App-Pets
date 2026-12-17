@@ -1,9 +1,19 @@
 import { Types } from "mongoose";
 
+export type HistorialTipo =
+    | "consulta"
+    | "vacuna"
+    | "cirugia"
+    | "pastilla"
+    | "pipeta"
+    | "desparasitacion"
+    | "control"
+    | "otro";
+
 export interface IHistorial {
     userId: Types.ObjectId;
     petId: Types.ObjectId;
-    tipo: 'consulta' | 'vacuna' | 'cirugia' | 'desparasitacion' | 'control' | 'otro';
+    tipo: HistorialTipo;
     titulo: string;
     descripcion?: string;
     fecha: Date;

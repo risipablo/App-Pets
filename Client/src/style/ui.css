@@ -1,0 +1,19 @@
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 24px;
+    padding: 8px 0;
+}
+
+.pagination-wrapper .MuiPagination-ul {
+    gap: 4px;
+}
+
+@media (max-width: 480px) {
+    .pagination-wrapper {
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding-bottom: 4px;
+    }
+}

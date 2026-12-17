@@ -1,4 +1,12 @@
-export type HistorialTipo = 'consulta' | 'vacuna' | 'cirugia' | 'desparasitacion' | 'control' | 'otro';
+export type HistorialTipo =
+    | "consulta"
+    | "vacuna"
+    | "cirugia"
+    | "pastilla"
+    | "pipeta"
+    | "desparasitacion"
+    | "control"
+    | "otro";
 
 export interface IHistorial {
     _id: string;
@@ -17,7 +25,7 @@ export interface IHistorial {
 }
 
 export interface HistorialFormData {
-    tipo: HistorialTipo | '';
+    tipo: HistorialTipo | "";
     titulo: string;
     descripcion: string;
     fecha: string;
@@ -30,6 +38,8 @@ export interface HistorialResumen {
     consulta: number;
     vacuna: number;
     cirugia: number;
+    pastilla: number;
+    pipeta: number;
     desparasitacion: number;
     control: number;
     otro: number;
