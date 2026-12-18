@@ -1,11 +1,11 @@
-import { useState } from "react";
-import type { CSSProperties, FormEvent } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, X, Calendar, Trash2, Save } from "lucide-react";
-import {
-    CATEGORIAS, CATEGORIA_LABEL, CATEGORIAS_CON_FIN, COLORES, CONTRASTE
-} from "./evento.constants";
+import { Plus, X, Calendar, Trash2 } from "lucide-react";
 import type { IEvento, EventoFormData } from "../types/evento.type";
+import { CATEGORIAS, CATEGORIA_LABEL, COLORES, CONTRASTE } from "./evento.constants";
+
+import "../style/calendario.css";
 
 interface Props {
     isOpen: boolean;
@@ -19,285 +19,281 @@ interface Props {
 }
 
 const EMPTY: EventoFormData = {
-    titulo: '',
-    descripcion: '',
-    fechaInicio: '',
-    fechaFin: '',
+    titulo: "",
+    descripcion: "",
+    fechaInicio: "",
+    fechaFin: "",
     todoElDia: false,
-    categoria: ''
+    categoria: "",
+    completado: false,
 };
 
-const pad = (n: number) => String(n).padStart(2, '0');
+const CATEGORIAS_CON_FIN = ["vacuna", "tratamiento", "medicamento"];
 
-// ISO (UTC) -> "YYYY-MM-DDTHH:mm" en hora LOCAL, que es lo que espera <input type="datetime-local">
-const toLocalInput = (iso?: string | null) => {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-// Clic en un día ("2026-11-20") o en una hora ("2026-11-20T14:30:00-03:00")
-const fromDateClick = (dateStr: string) =>
-    dateStr.length > 10 ? dateStr.slice(0, 16) : `${dateStr}T09:00`;
-
-// Valor local del input -> ISO para guardar
-const toISO = (local: string) => (local ? new Date(local).toISOString() : '');
-
-const buildInitial = (evento?: IEvento | null, fecha?: string | null): EventoFormData => {
-    if (evento) {
-        return {
-            titulo: evento.titulo,
-            descripcion: evento.descripcion || '',
-            fechaInicio: toLocalInput(evento.fechaInicio),
-            fechaFin: toLocalInput(evento.fechaFin),
-            todoElDia: evento.todoElDia,
-            categoria: evento.categoria,
-        };
-    }
-    return { ...EMPTY, fechaInicio: fecha ? fromDateClick(fecha) : '' };
-};
-
-type ModalProps = Pick<Props, 'editingEvento' | 'fechaSeleccionada' | 'onClose' | 'onSave' | 'onDelete'>;
-
-
-const EventoModal = ({ editingEvento, fechaSeleccionada, onClose, onSave, onDelete }: ModalProps) => {
-    const [formData, setFormData] = useState<EventoFormData>(() => buildInitial(editingEvento, fechaSeleccionada));
+export const EventoForm = ({
+    isOpen,
+    editingEvento,
+    fechaSeleccionada,
+    showTrigger = true,
+    onOpen,
+    onClose,
+    onSave,
+    onDelete,
+}: Props) => {
+    const [formData, setFormData] = useState<EventoFormData>(EMPTY);
     const [submitting, setSubmitting] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
 
-    const handleChange = (f: keyof EventoFormData, v: string | boolean) => {
-        if (f === 'categoria') {
-            const categoria = v as EventoFormData['categoria'];
-            setFormData(p => ({
-                ...p,
-                categoria,
-                fechaFin: CATEGORIAS_CON_FIN.includes(categoria) ? p.fechaFin : ''
+    useEffect(() => {
+        if (editingEvento) {
+            setFormData({
+                titulo: editingEvento.titulo,
+                descripcion: editingEvento.descripcion || "",
+                fechaInicio: editingEvento.fechaInicio.slice(0, 16),
+                fechaFin: editingEvento.fechaFin ? editingEvento.fechaFin.slice(0, 16) : "",
+                todoElDia: editingEvento.todoElDia,
+                categoria: editingEvento.categoria,
+                completado: editingEvento.completado || false,
+            });
+            setConfirmDelete(false);
+        }
+    }, [editingEvento]);
+
+    useEffect(() => {
+        if (fechaSeleccionada && isOpen && !editingEvento) {
+            setFormData((prev) => ({
+                ...prev,
+                fechaInicio: `${fechaSeleccionada}T09:00`,
             }));
+        }
+    }, [fechaSeleccionada, isOpen, editingEvento]);
+
+    useEffect(() => {
+        if (!isOpen) {
+            setFormData(EMPTY);
+            setConfirmDelete(false);
+        }
+    }, [isOpen]);
+
+    const handleChange = (f: keyof EventoFormData, v: string | boolean) => {
+        if (f === "categoria" && !CATEGORIAS_CON_FIN.includes(v as string)) {
+            setFormData((p) => ({ ...p, categoria: v as EventoFormData["categoria"], fechaFin: "" }));
             return;
         }
-
-        if (f === 'todoElDia') {
-            setFormData(p => ({ ...p, todoElDia: Boolean(v) }));
-            return;
-        }
-
-        setFormData(p => ({ ...p, [f]: String(v) }));
+        setFormData((p) => ({ ...p, [f]: v }));
     };
 
-    const requiereFechaFin = CATEGORIAS_CON_FIN.includes(formData.categoria);
-    const finInvalido = requiereFechaFin && !!formData.fechaFin && formData.fechaFin < formData.fechaInicio;
-    const valid = formData.titulo.trim() && formData.fechaInicio && formData.categoria && !finInvalido;
-
-    const color = formData.categoria ? COLORES[formData.categoria] : '#1D9E75';
-
-    const close = () => {
-        if (!submitting) onClose();
-    };
-
-    const handleSubmit = async (e: FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!valid || submitting) return;
         setSubmitting(true);
-        await onSave({
-            ...formData,
-            fechaInicio: toISO(formData.fechaInicio),
-            fechaFin: toISO(formData.fechaFin),
-        });
+        const ok = await onSave(formData);
         setSubmitting(false);
+        if (ok) onClose();
     };
 
-    const handleDelete = async () => {
-        if (!editingEvento || !onDelete || submitting) return;
-        setSubmitting(true);
-        await onDelete(editingEvento._id);
-        setSubmitting(false);
-    };
+    const valid = formData.titulo.trim() && formData.fechaInicio && formData.categoria;
+    const requiereFechaFin = CATEGORIAS_CON_FIN.includes(formData.categoria);
 
     return (
-        <motion.div
-            className="enfermedad-modal-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-        >
-            <motion.div
-                className="enfermedad-modal-content evento-modal"
-                initial={{ scale: 0.8 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0.8 }}
-                onClick={e => e.stopPropagation()}
-            >
-                {/* Barra con el color de la categoría */}
-                <div className="evento-modal-bar" style={{ background: color }} />
+        <>
+            {showTrigger && (
+                <button className="btn-add-enfermedad" onClick={onOpen} type="button">
+                    <Plus size={18} />
+                    <span>{editingEvento ? "Editar evento" : "Nuevo evento"}</span>
+                </button>
+            )}
 
-                <div className="enfermedad-modal-header">
-                    <div className="enfermedad-modal-icon" style={{ background: `${color}22`, color }}>
-                        <Calendar size={22} />
-                    </div>
-                    <div>
-                        <h3>{editingEvento ? 'Editar evento' : 'Nuevo evento'}</h3>
-                        <h5>Calendario</h5>
-                    </div>
-                    <button type="button" className="enfermedad-modal-close" onClick={close} aria-label="Cerrar">
-                        <X size={22} />
-                    </button>
-                </div>
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        className="enfermedad-modal-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={onClose}
+                    >
+                        <motion.div
+                            className="enfermedad-modal-content"
+                            initial={{ scale: 0.85, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.85, opacity: 0 }}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="evento-modal-bar" style={{ background: formData.categoria ? COLORES[formData.categoria] : '#1D9E75' }} />
 
-                <form onSubmit={handleSubmit} className="enfermedad-modal-body">
-                    <div className="enfermedad-form-group">
-                        <label>Título *</label>
-                        <input
-                            type="text"
-                            className="enfermedad-input"
-                            value={formData.titulo}
-                            onChange={e => handleChange('titulo', e.target.value)}
-                        />
-                    </div>
-
-                    {/* Categoría con su color */}
-                    <div className="enfermedad-form-group">
-                        <label>Categoría *</label>
-                        <div className="evento-chip-group" role="radiogroup" aria-label="Categoría">
-                            {CATEGORIAS.map(cat => (
-                                <button
-                                    key={cat}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={formData.categoria === cat}
-                                    className={`evento-chip ${formData.categoria === cat ? 'is-active' : ''}`}
-                                    style={{ '--cat-color': COLORES[cat], '--cat-text': CONTRASTE[cat] } as CSSProperties}
-                                    onClick={() => handleChange('categoria', cat)}
-                                >
-                                    <span className="evento-chip-dot" />
-                                    {CATEGORIA_LABEL[cat]}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <label className="evento-check">
-                        <input
-                            type="checkbox"
-                            checked={formData.todoElDia}
-                            onChange={e => handleChange('todoElDia', e.target.checked)}
-                        />
-                        <span>Todo el día</span>
-                    </label>
-
-                    <div className="enfermedad-form-row">
-                        <div className="enfermedad-form-group">
-                            <label>Inicio *</label>
-                            <input
-                                type="datetime-local"
-                                className="enfermedad-input"
-                                value={formData.fechaInicio}
-                                onChange={e => handleChange('fechaInicio', e.target.value)}
-                            />
-                        </div>
-
-                        {requiereFechaFin && (
-                            <div className="enfermedad-form-group">
-                                <label>Fin (opcional)</label>
-                                <input
-                                    type="datetime-local"
-                                    className="enfermedad-input"
-                                    value={formData.fechaFin}
-                                    onChange={e => handleChange('fechaFin', e.target.value)}
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    {finInvalido && (
-                        <small className="evento-error">La fecha de fin no puede ser anterior al inicio.</small>
-                    )}
-
-                    <div className="enfermedad-form-group">
-                        <label>Descripción</label>
-                        <textarea
-                            className="enfermedad-input enfermedad-textarea"
-                            value={formData.descripcion}
-                            onChange={e => handleChange('descripcion', e.target.value)}
-                        />
-                    </div>
-
-                    <div className="evento-modal-actions">
-                        {/* Eliminar: solo al editar un evento existente */}
-                        {editingEvento && onDelete && (
-                            confirmDelete ? (
-                                <div className="enfermedad-confirm">
-                                    <span>¿Eliminar este evento?</span>
-                                    <button
-                                        type="button"
-                                        className="enfermedad-btn-action enfermedad-btn-danger"
-                                        onClick={handleDelete}
-                                        disabled={submitting}
-                                    >
-                                        Sí
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="enfermedad-btn-action enfermedad-btn-cancel"
-                                        onClick={() => setConfirmDelete(false)}
-                                    >
-                                        No
-                                    </button>
+                            <div className="enfermedad-modal-header">
+                                <div className="enfermedad-modal-icon">
+                                    <Calendar size={22} />
                                 </div>
-                            ) : (
+                                <div>
+                                    <h3>{editingEvento ? "Editar evento" : "Nuevo evento"}</h3>
+                                    <h5>Calendario</h5>
+                                </div>
                                 <button
                                     type="button"
-                                    className="evento-btn-delete"
-                                    onClick={() => setConfirmDelete(true)}
-                                    disabled={submitting}
+                                    className="enfermedad-modal-close"
+                                    onClick={onClose}
+                                    aria-label="Cerrar"
                                 >
-                                    <Trash2 size={16} /> Eliminar
+                                    <X size={22} />
                                 </button>
-                            )
-                        )}
+                            </div>
 
-                        <div className="evento-modal-actions-main">
-                            <button type="button" className="enfermedad-btn enfermedad-btn-secondary" onClick={close}>
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                className="enfermedad-btn enfermedad-btn-primary"
-                                disabled={!valid || submitting}
-                            >
-                                {editingEvento ? <Save size={18} /> : <Plus size={18} />}
-                                {submitting ? 'Guardando...' : editingEvento ? 'Guardar cambios' : 'Guardar'}
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </motion.div>
-        </motion.div>
+                            <form onSubmit={handleSubmit} className="enfermedad-modal-body">
+                                <div className="enfermedad-form-group">
+                                    <label>Título *</label>
+                                    <input
+                                        type="text"
+                                        className="enfermedad-input"
+                                        value={formData.titulo}
+                                        onChange={(e) => handleChange("titulo", e.target.value)}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="enfermedad-form-group">
+                                    <label>Categoría *</label>
+                                    <div className="evento-chip-group">
+                                        {CATEGORIAS.map((cat) => {
+                                            const active = formData.categoria === cat;
+                                            return (
+                                                <button
+                                                    key={cat}
+                                                    type="button"
+                                                    onClick={() => handleChange("categoria", cat)}
+                                                    style={{
+                                                        padding: "6px 12px",
+                                                        borderRadius: 999,
+                                                        border: `1px solid ${active ? COLORES[cat] : "#e5e7eb"}`,
+                                                        background: active ? COLORES[cat] : "#fff",
+                                                        color: active ? CONTRASTE[cat] : "#374151",
+                                                        fontSize: 13,
+                                                        fontWeight: 600,
+                                                        cursor: "pointer",
+                                                    }}
+                                                >
+                                                    {CATEGORIA_LABEL[cat]}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div className="enfermedad-form-row">
+                                    <div className="enfermedad-form-group">
+                                        <label>Inicio *</label>
+                                        <input
+                                            type="datetime-local"
+                                            className="enfermedad-input"
+                                            value={formData.fechaInicio}
+                                            onChange={(e) => handleChange("fechaInicio", e.target.value)}
+                                            required
+                                        />
+                                    </div>
+
+                                    {requiereFechaFin && (
+                                        <div className="enfermedad-form-group">
+                                            <label>Fin (Opcional)</label>
+                                            <input
+                                                type="datetime-local"
+                                                className="enfermedad-input"
+                                                value={formData.fechaFin}
+                                                onChange={(e) => handleChange("fechaFin", e.target.value)}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="enfermedad-form-row" style={{ alignItems: "center", gap: 16 }}>
+                                    <label className="evento-check">
+                                        <input
+                                            type="checkbox"
+                                            checked={formData.todoElDia}
+                                            onChange={(e) => handleChange("todoElDia", e.target.checked)}
+                                        />
+                                        Todo el día
+                                    </label>
+
+                                    <label className="evento-check">
+                                        <input
+                                            type="checkbox"
+                                            checked={formData.completado}
+                                            onChange={(e) => handleChange("completado", e.target.checked)}
+                                        />
+                                        Finalizado
+                                    </label>
+                                </div>
+
+                                <div className="enfermedad-form-group">
+                                    <label>Descripción</label>
+                                    <textarea
+                                        className="enfermedad-input enfermedad-textarea"
+                                        value={formData.descripcion}
+                                        onChange={(e) => handleChange("descripcion", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="evento-modal-actions">
+                                    {editingEvento && onDelete && (
+                                        confirmDelete ? (
+                                            <div className="enfermedad-confirm">
+                                                <span>¿Eliminar?</span>
+                                                <button
+                                                    type="button"
+                                                    className="enfermedad-btn enfermedad-btn-danger"
+                                                    onClick={async () => {
+                                                        setSubmitting(true);
+                                                        await onDelete(editingEvento._id);
+                                                        setSubmitting(false);
+                                                        setConfirmDelete(false);
+                                                    }}
+                                                >
+                                                    Sí
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="enfermedad-btn enfermedad-btn-cancel"
+                                                    onClick={() => setConfirmDelete(false)}
+                                                >
+                                                    No
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className="evento-btn-delete"
+                                                onClick={() => setConfirmDelete(true)}
+                                                disabled={submitting}
+                                            >
+                                                <Trash2 size={16} /> Eliminar
+                                            </button>
+                                        )
+                                    )}
+
+                                    <div className="evento-modal-actions-main">
+                                        <button
+                                            type="button"
+                                            className="enfermedad-btn enfermedad-btn-secondary"
+                                            onClick={onClose}
+                                            disabled={submitting}
+                                        >
+                                            Cancelar
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            className="enfermedad-btn enfermedad-btn-primary"
+                                            disabled={!valid || submitting}
+                                        >
+                                            <Plus size={18} />
+                                            {submitting ? "Guardando..." : editingEvento ? "Guardar cambios" : "Guardar"}
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </>
     );
 };
-
-export const EventoForm = ({
-    isOpen, editingEvento, fechaSeleccionada, showTrigger = true,
-    onOpen, onClose, onSave, onDelete
-}: Props) => (
-    <>
-        {showTrigger && (
-            <button className="btn-add-enfermedad" onClick={onOpen} type="button">
-                <Plus size={18} /><span>Nuevo evento</span>
-            </button>
-        )}
-
-        <AnimatePresence>
-            {isOpen && (
-                <EventoModal
-                    key={editingEvento?._id ?? `nuevo-${fechaSeleccionada ?? ''}`}
-                    editingEvento={editingEvento}
-                    fechaSeleccionada={fechaSeleccionada}
-                    onClose={onClose}
-                    onSave={onSave}
-                    onDelete={onDelete}
-                />
-            )}
-        </AnimatePresence>
-    </>
-);

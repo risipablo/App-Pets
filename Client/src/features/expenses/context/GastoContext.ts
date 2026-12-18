@@ -9,6 +9,8 @@ interface GastoContextValue {
     addGasto: (formData: GastoFormData) => Promise<boolean>;
     editGasto: (id: string, formData: GastoFormData) => Promise<boolean>;
     deleteGasto: (id: string) => Promise<void>;
+    deleteManyGastos: (ids: string[]) => Promise<boolean>;
+    deleteByFilter: (categoria: string) => Promise<boolean>;
     refetch: () => Promise<void>;
 }
 

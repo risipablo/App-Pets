@@ -7,14 +7,13 @@ import dayGridPlugin from '@fullcalendar/react/daygrid';
 import timeGridPlugin from '@fullcalendar/react/timegrid';
 import interactionPlugin from '@fullcalendar/react/interaction';
 
-
 import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import '../style/calendario.css';
 
 import { useEventoContext } from '../context/EventoContext';
-import { CATEGORIAS, CATEGORIA_LABEL, COLORES, CONTRASTE } from './evento.constants'
+import { CATEGORIAS, CATEGORIA_LABEL, COLORES, CONTRASTE } from './evento.constants';
 import type { EventoCategoria, IEvento } from '../types/evento.type';
 
 const MOBILE_QUERY = '(max-width: 640px)';
@@ -35,35 +34,76 @@ interface Props {
     onFiltroChange: (c: EventoCategoria | '') => void;
     onEditEvento: (evento: IEvento) => void;
     onDateClick: (dateStr: string) => void;
-    dateClickable?: boolean; // si es false, las fechas no muestran hover
+    dateClickable?: boolean;
 }
 
 export const EventoCalendario = ({
-    filtroCategoria, onFiltroChange, onEditEvento, onDateClick, dateClickable = true
+    filtroCategoria,
+    onFiltroChange,
+    onEditEvento,
+    onDateClick,
+    dateClickable = true,
 }: Props) => {
     const { eventos } = useEventoContext();
     const isMobile = useIsMobile();
 
     const eventosFiltrados = filtroCategoria
-        ? eventos.filter(e => e.categoria === filtroCategoria)
+        ? eventos.filter((e) => e.categoria === filtroCategoria)
         : eventos;
 
-    // En FullCalendar v7 el color del evento se define con `color` y `contrastColor`
-    const calendarEvents = eventosFiltrados.map(e => ({
-        id: e._id,
-        title: e.titulo,
-        start: new Date(e.fechaInicio),
-        end: e.fechaFin ? new Date(e.fechaFin) : undefined,
-        allDay: e.todoElDia,
-        color: COLORES[e.categoria],
-        contrastColor: CONTRASTE[e.categoria],
-        className: `evento-cat-${e.categoria}`,
-        extendedProps: { categoria: e.categoria, descripcion: e.descripcion },
-    }));
+    const calendarEvents = eventosFiltrados.flatMap((e) => {
+        const color = e.completado ? '#9ca3af' : COLORES[e.categoria];
+        const contrastColor = e.completado ? '#ffffff' : CONTRASTE[e.categoria];
 
-    
+        const base = {
+            id: e._id,
+            title: e.completado
+                ? `✓ ${e.titulo} (Finalizado)`
+                : e.fechaFin
+                ? `${e.titulo} (hasta ${new Date(e.fechaFin).toLocaleDateString('es-AR')})`
+                : e.titulo,
+            start: new Date(e.fechaInicio),
+            allDay: e.todoElDia,
+            color,
+            contrastColor,
+            classNames: [
+                `evento-cat-${e.categoria}`,
+                ...(e.completado ? ['evento-completado'] : []),
+            ],
+            extendedProps: {
+                categoria: e.categoria,
+                descripcion: e.descripcion,
+                fechaFin: e.fechaFin,
+                completado: e.completado,
+                esFin: false,
+            },
+        };
+
+        if (!e.fechaFin) return [base];
+
+        const finEvent = {
+            id: `${e._id}-fin`,
+            title: `Fin: ${e.titulo}`,
+            start: new Date(e.fechaFin),
+            allDay: true,
+            color: '#6b7280',
+            contrastColor: '#ffffff',
+            classNames: ['evento-cat-otro', 'evento-finalizado'],
+            extendedProps: {
+                categoria: e.categoria,
+                descripcion: e.descripcion,
+                fechaFin: e.fechaFin,
+                completado: e.completado,
+                esFin: true,
+            },
+        };
+
+        return [base, finEvent];
+    });
+
     const handleEventClick = (info: EventClickInfo) => {
-        const evento = eventos.find(e => e._id === info.event.id);
+        const rawId = info.event.id.replace(/-fin$/, '');
+        const evento = eventos.find((e) => e._id === rawId);
         if (evento) onEditEvento(evento);
     };
 
@@ -82,12 +122,17 @@ export const EventoCalendario = ({
                     Todos
                 </button>
 
-                {CATEGORIAS.map(cat => (
+                {CATEGORIAS.map((cat) => (
                     <button
                         key={cat}
                         type="button"
                         className={`evento-chip ${filtroCategoria === cat ? 'is-active' : ''}`}
-                        style={{ '--cat-color': COLORES[cat], '--cat-text': CONTRASTE[cat] } as CSSProperties}
+                        style={
+                            {
+                                '--cat-color': COLORES[cat],
+                                '--cat-text': CONTRASTE[cat],
+                            } as CSSProperties
+                        }
                         onClick={() => onFiltroChange(cat)}
                     >
                         <span className="evento-chip-dot" />

@@ -1,4 +1,11 @@
-export type EventoCategoria = 'consulta' | 'tratamiento' | 'medicamento' | 'vacuna' | 'alimento' | 'caducidad' | 'otro';
+export type EventoCategoria =
+    | 'consulta'
+    | 'tratamiento'
+    | 'medicamento'
+    | 'vacuna'
+    | 'alimento'
+    | 'caducidad'
+    | 'otro';
 
 export interface IEvento {
     _id: string;
@@ -20,4 +27,5 @@ export interface EventoFormData {
     fechaFin: string;
     todoElDia: boolean;
     categoria: EventoCategoria | '';
+    completado: boolean;
 }

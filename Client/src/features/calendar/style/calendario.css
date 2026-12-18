@@ -123,10 +123,8 @@
 
 /* ══════════════════════════════
    FULLCALENDAR (v7, tema Classic)
-   Las clases evento-cal-* se pasan por props en el TSX.
 ══════════════════════════════ */
 .evento-cal {
-    /* Variables del tema Classic */
     --fc-classic-primary: #1D9E75;
     --fc-classic-primary-foreground: #ffffff;
     --fc-classic-button: #1D9E75;
@@ -185,6 +183,11 @@
 }
 
 .evento-cal .evento-cal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 36px;
     min-height: 36px;
     padding: 6px 14px;
     border: 1px solid #a7d9c8;
@@ -215,7 +218,7 @@
     cursor: not-allowed;
 }
 
-/* ── Encabezado de días (lun, mar…) ── */
+/* ── Encabezado de días ── */
 .evento-cal .evento-cal-dayheader {
     padding: 8px 0;
     font-size: 12px;
@@ -229,6 +232,17 @@
     font-weight: 600;
     line-height: 1.4;
     cursor: pointer;
+    border-radius: 6px;
+}
+
+.evento-cal .evento-completado {
+    opacity: 0.65;
+    text-decoration: line-through;
+}
+
+.evento-cal .evento-finalizado {
+    opacity: 0.75;
+    font-style: italic;
 }
 
 /* ── "+ más" y popover ── */
@@ -248,22 +262,18 @@
 /* ══════════════════════════════
    RESPONSIVE
 ══════════════════════════════ */
-
-/* Pantallas grandes */
 @media (min-width: 1024px) {
     .evento-cal-card {
         padding: 24px;
     }
 }
 
-/* Tablet y celular */
 @media (max-width: 768px) {
     .evento-cal-card {
         padding: 16px;
     }
 }
 
-/* Celular */
 @media (max-width: 640px) {
     .evento-page-header {
         flex-direction: column;
@@ -290,7 +300,6 @@
         border-radius: 14px;
     }
 
-    /* Chips en una sola fila con scroll horizontal */
     .evento-filters {
         flex-wrap: nowrap;
         overflow-x: auto;
@@ -322,9 +331,15 @@
     .evento-cal .evento-cal-event {
         font-size: 11px;
     }
+
+    .evento-cal .evento-cal-today .evento-cal-day-number {
+        min-width: 22px;
+        height: 22px;
+        padding: 0 4px;
+        font-size: 12px;
+    }
 }
 
-/* Formulario del evento (modal) apilado en celular */
 @media (max-width: 560px) {
     .evento-page .enfermedad-form-row {
         flex-direction: column;
@@ -349,17 +364,6 @@
     .evento-modal-actions .enfermedad-confirm {
         justify-content: space-between;
     }
-}
-
-/* ══════════════════════════════
-   BOTONES DEL CALENDARIO CON ÍCONO
-══════════════════════════════ */
-.evento-cal .evento-cal-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 36px;
 }
 
 /* ══════════════════════════════
@@ -440,7 +444,6 @@
 
 /* ══════════════════════════════
    HOVER EN LAS FECHAS
-   (solo en dispositivos con mouse, para que no quede "pegado" en el celular)
 ══════════════════════════════ */
 .evento-cal .evento-cal-daycell,
 .evento-cal .evento-cal-slot {
@@ -448,20 +451,17 @@
 }
 
 @media (hover: hover) {
-    /* Día del mes */
     .evento-cal .evento-cal-daycell:hover {
         background-color: #f0fdf4;
         box-shadow: inset 0 0 0 2px #5DCAA5;
         cursor: pointer;
     }
 
-    /* Día actual */
     .evento-cal .evento-cal-daycell.evento-cal-today:hover {
         background-color: #c8ede1;
         box-shadow: inset 0 0 0 2px #1D9E75;
     }
 
-    /* Franjas horarias de las vistas Semana y Día */
     .evento-cal .evento-cal-slot:hover {
         background-color: #f0fdf4;
         cursor: pointer;
@@ -471,14 +471,11 @@
 /* ══════════════════════════════
    DÍA ACTUAL
 ══════════════════════════════ */
-
-/* Vista Mes: celda resaltada con barra verde arriba */
 .evento-cal .evento-cal-today {
     background-color: #dcf5ea;
     box-shadow: inset 0 3px 0 #1D9E75;
 }
 
-/* Vista Mes: el número del día en un círculo verde */
 .evento-cal .evento-cal-today .evento-cal-day-number {
     display: inline-flex;
     align-items: center;
@@ -486,28 +483,5 @@
     min-width: 26px;
     height: 26px;
     padding: 0 6px;
-    border-radius: 999px;
-    background: #1D9E75;
-    color: #ffffff;
-    font-weight: 700;
-}
-
-/* Vistas Semana y Día: encabezado y columna del día actual */
-.evento-cal .evento-cal-today-header {
-    color: #1D9E75;
-    font-weight: 700;
-    border-bottom: 3px solid #1D9E75;
-}
-
-.evento-cal .evento-cal-today-lane {
-    background-color: #f0fdf4;
-}
-
-@media (max-width: 640px) {
-    .evento-cal .evento-cal-today .evento-cal-day-number {
-        min-width: 22px;
-        height: 22px;
-        padding: 0 4px;
-        font-size: 12px;
-    }
+    border-radius: 999px
 }

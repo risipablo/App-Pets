@@ -8,9 +8,11 @@ import type { IHistorial, HistorialFormData } from "../types/historial.type";
 import { useHistorialContext } from "../context/historialContext";
 import { ScrollTop } from "../../../components/common/toScroll";
 import { PaginationComponent } from "../../../components/ui/pagination";
+import '../style/historial.css'
 
 
-const ITEMS_PER_PAGE = 4;
+
+const ITEMS_PER_PAGE = 12;
 
 export const HistorialContainer = () => {
     const {
@@ -85,6 +87,14 @@ export const HistorialContainer = () => {
 
     const closeConfirm = () => setConfirmModal({ type: null, count: 0 });
 
+    const showDeleteFiltered = filter !== "total" && historialFiltrado.length > 0;
+    const showDeleteSelected = selectedIds.length > 0;
+
+    const registros = confirmModal.count === 1 ? "el registro" : `los ${confirmModal.count} registros`;
+    const dialogText = confirmModal.type === "selected"
+        ? `¿Seguro que querés eliminar ${registros} ${confirmModal.count === 1 ? "seleccionado" : "seleccionados"}?`
+        : `¿Seguro que querés eliminar ${registros} del filtro "${filter}"?`;
+
     return (
         <>
             <HistorialResumenCards
@@ -93,31 +103,40 @@ export const HistorialContainer = () => {
                 onFilterChange={handleFilterChange}
             />
 
-            <div className="enfermedad-toolbar" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            {/* Barra de herramientas */}
+            <div className="hist-toolbar">
                 <HistorialForm
                     editingHistorial={editing}
                     onSave={handleSave}
                     onCancel={handleCancelEdit}
                 />
 
-                {filter !== "total" && historialFiltrado.length > 0 && (
-                    <button
-                        type="button"
-                        className="enfermedad-btn-action enfermedad-btn-delete"
-                        onClick={askDeleteFiltered}
-                    >
-                        <Trash2 size={16} /> Eliminar filtrados ({historialFiltrado.length})
-                    </button>
-                )}
+                {(showDeleteFiltered || showDeleteSelected) && (
+                    <div className="hist-toolbar__danger">
+                        {showDeleteFiltered && (
+                            <button
+                                type="button"
+                                className="hist-tool-btn hist-tool-btn--soft"
+                                onClick={askDeleteFiltered}
+                            >
+                                <Trash2 size={15} />
+                                Eliminar filtrados
+                                <span className="hist-count">{historialFiltrado.length}</span>
+                            </button>
+                        )}
 
-                {selectedIds.length > 0 && (
-                    <button
-                        type="button"
-                        className="enfermedad-btn-action enfermedad-btn-danger"
-                        onClick={askDeleteSelected}
-                    >
-                        <Trash2 size={16} /> Eliminar seleccionados ({selectedIds.length})
-                    </button>
+                        {showDeleteSelected && (
+                            <button
+                                type="button"
+                                className="hist-tool-btn hist-tool-btn--solid"
+                                onClick={askDeleteSelected}
+                            >
+                                <Trash2 size={15} />
+                                Eliminar seleccionados
+                                <span className="hist-count">{selectedIds.length}</span>
+                            </button>
+                        )}
+                    </div>
                 )}
             </div>
 
@@ -131,15 +150,18 @@ export const HistorialContainer = () => {
             />
 
             {!loading && (
-                <PaginationComponent
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    totalItems={historialFiltrado.length}
-                    itemsPerPage={ITEMS_PER_PAGE}
-                    pageCount={pageCount}
-                />
+                <div className="hist-pagination">
+                    <PaginationComponent
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        totalItems={historialFiltrado.length}
+                        itemsPerPage={ITEMS_PER_PAGE}
+                        pageCount={pageCount}
+                    />
+                </div>
             )}
 
+            {/* Diálogo de confirmación */}
             <AnimatePresence>
                 {confirmModal.type && (
                     <motion.div
@@ -150,43 +172,39 @@ export const HistorialContainer = () => {
                         onClick={closeConfirm}
                     >
                         <motion.div
-                            className="enfermedad-modal-content"
-                            initial={{ scale: 0.85, opacity: 0 }}
+                            className="hist-dialog"
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="hist-dialog-title"
+                            aria-describedby="hist-dialog-text"
+                            initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.85, opacity: 0 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
-                            style={{ maxWidth: 420 }}
                         >
-                            <div className="enfermedad-modal-header">
-                                <div className="enfermedad-modal-icon" style={{ background: "#fee2e2", color: "#dc2626" }}>
-                                    <AlertTriangle size={22} />
-                                </div>
-                                <div>
-                                    <h3>Confirmar eliminación</h3>
-                                    <h5>Esta acción no se puede deshacer</h5>
-                                </div>
+                            <div className="hist-dialog__icon">
+                                <AlertTriangle size={22} />
                             </div>
 
-                            <div className="enfermedad-modal-body">
-                                <p style={{ margin: 0, fontSize: 14, color: "#374151" }}>
-                                    {confirmModal.type === "selected"
-                                        ? `¿Seguro que querés eliminar los ${confirmModal.count} registros seleccionados?`
-                                        : `¿Seguro que querés eliminar los ${confirmModal.count} registros del filtro "${filter}"?`}
-                                </p>
-                            </div>
+                            <h3 id="hist-dialog-title" className="hist-dialog__title">
+                                Confirmar eliminación
+                            </h3>
+                            <p id="hist-dialog-text" className="hist-dialog__text">
+                                {dialogText}
+                                <span className="hist-dialog__note">Esta acción no se puede deshacer.</span>
+                            </p>
 
-                            <div className="enfermedad-modal-actions" style={{ padding: "0 20px 20px" }}>
+                            <div className="hist-dialog__actions">
                                 <button
                                     type="button"
-                                    className="enfermedad-btn enfermedad-btn-secondary"
+                                    className="hist-dialog__btn hist-dialog__btn--cancel"
                                     onClick={closeConfirm}
                                 >
                                     Cancelar
                                 </button>
                                 <button
                                     type="button"
-                                    className="enfermedad-btn enfermedad-btn-primary"
-                                    style={{ background: "#dc2626" }}
+                                    className="hist-dialog__btn hist-dialog__btn--danger"
                                     onClick={confirmDelete}
                                 >
                                     Sí, eliminar

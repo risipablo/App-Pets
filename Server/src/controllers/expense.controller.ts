@@ -30,10 +30,10 @@ export const addGasto = async (req: IUserRequest, res: Response) => {
     if (!categoria) return res.status(400).json({ error: "La categoría es requerida" });
 
     if (!CATEGORIAS_VALIDAS.includes(categoria)) {
-        return res.status(400).json({ error: `Categoría inválida.` });
+        return res.status(400).json({ error: "Categoría inválida." });
     }
     if (metodoPago && !METODOS_VALIDOS.includes(metodoPago)) {
-        return res.status(400).json({ error: `Método de pago inválido.` });
+        return res.status(400).json({ error: "Método de pago inválido." });
     }
 
     try {
@@ -43,7 +43,7 @@ export const addGasto = async (req: IUserRequest, res: Response) => {
         const nuevo = new gastoModel({
             userId, petId, categoria, descripcion, monto,
             fecha: fecha || new Date(),
-            metodoPago: metodoPago || "efectivo"
+            metodoPago: metodoPago || "efectivo",
         });
 
         const result = await nuevo.save();
@@ -82,8 +82,9 @@ export const getGastosGlobales = async (req: IUserRequest, res: Response) => {
     if (!userId) return res.status(401).json({ error: "Not authorized" });
 
     try {
-        const gastos = await gastoModel.find({ userId })
-            .populate('petId', 'name type avatarUrl')
+        const gastos = await gastoModel
+            .find({ userId })
+            .populate("petId", "name type avatarUrl")
             .sort({ fecha: -1 });
         return res.json(gastos);
     } catch (err) {
@@ -100,7 +101,7 @@ export const editGasto = async (req: IUserRequest, res: Response) => {
 
     if (!id) return res.status(400).json({ error: "ID es requerido" });
     if (categoria && !CATEGORIAS_VALIDAS.includes(categoria)) {
-        return res.status(400).json({ error: `Categoría inválida.` });
+        return res.status(400).json({ error: "Categoría inválida." });
     }
 
     try {
@@ -114,7 +115,7 @@ export const editGasto = async (req: IUserRequest, res: Response) => {
         const updated = await gastoModel.findOneAndUpdate(
             { _id: id, userId },
             updateData,
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         );
 
         if (!updated) return res.status(404).json({ error: "Gasto no encontrado" });
@@ -141,6 +142,59 @@ export const deleteGasto = async (req: IUserRequest, res: Response) => {
     }
 };
 
+export const deleteManyGastos = async (req: IUserRequest, res: Response) => {
+    const userId = req.user?._id;
+    if (!userId) return res.status(401).json({ error: "Not authorized" });
+
+    const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ error: "Debés enviar al menos un ID" });
+    }
+
+    try {
+        const result = await gastoModel.deleteMany({ _id: { $in: ids }, userId });
+        return res.json({
+            message: "Gastos eliminados",
+            deletedCount: result.deletedCount,
+        });
+    } catch (err) {
+        return res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+export const deleteGastosByFilter = async (req: IUserRequest, res: Response) => {
+    const userId = req.user?._id;
+    if (!userId) return res.status(401).json({ error: "Not authorized" });
+
+    const { petId, categoria } = req.params;
+
+    if (!categoria || !CATEGORIAS_VALIDAS.includes(categoria as any)) {
+        return res.status(400).json({ error: "Categoría inválida" });
+    }
+
+    try {
+        const filtro: Record<string, unknown> = { userId, categoria };
+
+        if (petId && petId !== "global") {
+            if (typeof petId !== "string") {
+                return res.status(400).json({ error: "petId inválido" });
+            }
+            if (!(await validarMascotaDelUsuario(petId, userId))) {
+                return res.status(404).json({ error: "Mascota no encontrada o no autorizada" });
+            }
+            filtro.petId = petId;
+        }
+
+        const result = await gastoModel.deleteMany(filtro);
+        return res.json({
+            message: "Gastos del filtro eliminados",
+            deletedCount: result.deletedCount,
+        });
+    } catch (err) {
+        return res.status(500).json({ error: "Internal server error" });
+    }
+};
+
 export const getResumenGastos = async (req: IUserRequest, res: Response) => {
     const userId = req.user?._id;
     if (!userId) return res.status(401).json({ error: "Not authorized" });
@@ -159,7 +213,8 @@ export const getResumenGastos = async (req: IUserRequest, res: Response) => {
         ]);
 
         const resultado = {
-            alimento: 0, veterinaria: 0, medicamentos: 0, juguetes: 0, higiene: 0, peluqueria: 0, otros: 0, total: 0
+            alimento: 0, veterinaria: 0, medicamentos: 0, juguetes: 0,
+            higiene: 0, peluqueria: 0, otros: 0, total: 0,
         };
         resumen.forEach((r) => {
             if (r._id in resultado) resultado[r._id as keyof typeof resultado] = r.total;

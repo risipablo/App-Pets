@@ -20,7 +20,7 @@ export const addEvento = async (req: IUserRequest, res: Response) => {
     if (!userId) return res.status(401).json({ error: "Not authorized" });
 
     const { petId } = req.params;
-    const { titulo, descripcion, fechaInicio, fechaFin, todoElDia, categoria } = req.body;
+    const { titulo, descripcion, fechaInicio, fechaFin, todoElDia, categoria, completado } = req.body;
 
     if (!petId) return res.status(400).json({ error: "petId es requerido" });
     if (!titulo) return res.status(400).json({ error: "El título es requerido" });
@@ -31,9 +31,15 @@ export const addEvento = async (req: IUserRequest, res: Response) => {
         if (!(await validarMascota(petId, userId))) return res.status(404).json({ error: "Mascota no autorizada" });
 
         const nuevo = new eventoModel({
-            userId, petId, titulo, descripcion: descripcion || null,
-            fechaInicio, fechaFin: fechaFin || null,
-            todoElDia: todoElDia || false, categoria
+            userId,
+            petId,
+            titulo,
+            descripcion: descripcion || null,
+            fechaInicio,
+            fechaFin: fechaFin || null,
+            todoElDia: todoElDia || false,
+            categoria,
+            completado: completado || false,
         });
         const result = await nuevo.save();
         return res.status(201).json(result);
@@ -64,8 +70,9 @@ export const getEventosGlobales = async (req: IUserRequest, res: Response) => {
     if (!userId) return res.status(401).json({ error: "Not authorized" });
 
     try {
-        const eventos = await eventoModel.find({ userId })
-            .populate('petId', 'name type avatarUrl')
+        const eventos = await eventoModel
+            .find({ userId })
+            .populate("petId", "name type avatarUrl")
             .sort({ fechaInicio: 1 });
         return res.json(eventos);
     } catch (err) {
@@ -80,7 +87,9 @@ export const editEvento = async (req: IUserRequest, res: Response) => {
     const { id } = req.params;
     try {
         const updated = await eventoModel.findOneAndUpdate(
-            { _id: id, userId }, req.body, { new: true, runValidators: true }
+            { _id: id, userId },
+            req.body,
+            { returnDocument: "after", runValidators: true }
         );
         if (!updated) return res.status(404).json({ error: "Evento no encontrado" });
         return res.json(updated);

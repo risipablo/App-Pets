@@ -1,27 +1,35 @@
 import { useState } from "react";
-import { Pencil, Trash2, ClipboardClock, Eye, Syringe, Stethoscope, Scissors, Bug, Ellipsis, CalendarDays, User, MapPin, DollarSign, FileText, X } from "lucide-react";
+import {
+    Pencil, Trash2, ClipboardClock, Eye, Syringe, Stethoscope, Scissors, Bug, Ellipsis,
+    Pill, Pipette, CalendarDays, User, MapPin, DollarSign, FileText, X,
+    MapPinHouse
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { ClipLoader } from "react-spinners";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HistorialRowProps, IHistorial } from "../types/historial.type";
 import { formatDate } from "../../../components/utils/dateUtils";
+import '../style/historial.css'
 
 interface Props extends HistorialRowProps {
     selectedIds: string[];
     onToggleSelect: (id: string) => void;
 }
 
-const getTipoInfo = (tipo: string) => {
-    switch (tipo) {
-        case "consulta": return { label: "Consulta", icon: Stethoscope, class: "consulta" };
-        case "vacuna": return { label: "Vacuna", icon: Syringe, class: "vacuna" };
-        case "cirugia": return { label: "Cirugía", icon: Scissors, class: "cirugia" };
-        case "pastilla": return { label: "Pastilla", icon: Scissors, class: "pastilla" };
-        case "pipeta": return { label: "Pipeta", icon: Scissors, class: "pipeta" };
-        case "desparasitacion": return { label: "Desparasitación", icon: Bug, class: "desparasitacion" };
-        case "control": return { label: "Control", icon: ClipboardClock, class: "control" };
-        default: return { label: "Otro", icon: Ellipsis, class: "otro" };
-    }
+
+const TIPOS: Record<string, { label: string; icon: LucideIcon }> = {
+    consulta:        { label: "Consulta",        icon: Stethoscope },
+    vacuna:          { label: "Vacuna",          icon: Syringe },
+    cirugia:         { label: "Cirugía",         icon: Scissors },
+    pastilla:        { label: "Pastilla",        icon: Pill },
+    pipeta:          { label: "Pipeta",          icon: Pipette },
+    desparasitacion: { label: "Desparasitación", icon: Bug },
+    control:         { label: "Control",         icon: ClipboardClock },
+    otro:            { label: "Otro",            icon: Ellipsis },
 };
+
+const getTipoInfo = (tipo: string) =>
+    TIPOS[tipo] ? { key: tipo, ...TIPOS[tipo] } : { key: "otro", ...TIPOS.otro };
 
 export const HistorialRow = ({
     historial, loading, onEdit, onDelete, selectedIds, onToggleSelect,
@@ -30,143 +38,143 @@ export const HistorialRow = ({
     const [viewing, setViewing] = useState<IHistorial | null>(null);
 
     if (loading) {
-        return <div className="enfermedad-loading"><ClipLoader color="#1D9E75" size={40} /><p>Cargando...</p></div>;
+        return <div className="hist-loading"><ClipLoader color="#1D9E75" size={36} /><p>Cargando...</p></div>;
     }
 
     if (!historial.length) {
         return (
-            <div className="enfermedad-empty">
-                <ClipboardClock size={64} />
+            <div className="hist-empty">
+                <ClipboardClock size={48} />
                 <h3>Sin resultados</h3>
                 <p>No hay registros que coincidan con este filtro.</p>
             </div>
         );
     }
 
+    const viewingInfo = viewing ? getTipoInfo(viewing.tipo) : null;
+
     return (
         <>
-            <div className="enfermedad-grid">
+            <div className="hist-grid">
                 {historial.map((h) => {
-                    const tipoInfo = getTipoInfo(h.tipo);
-                    const Icon = tipoInfo.icon;
+                    const tipo = getTipoInfo(h.tipo);
+                    const Icon = tipo.icon;
                     const isSelected = selectedIds.includes(h._id);
+                    const confirming = confirmId === h._id;
 
                     return (
-                        <div
+                        <article
                             key={h._id}
-                            className={`enfermedad-card enfermedad-card--${tipoInfo.class} ${isSelected ? "enfermedad-card--selected" : ""}`}
+                            className={`hist-card hist-tone-${tipo.key} ${isSelected ? "hist-card--selected" : ""}`}
                         >
-                            <div className="enfermedad-card-header">
-                                <div className="enfermedad-card-title">
-                                    <input
-                                        type="checkbox"
-                                        className="historial-select-checkbox"
-                                        checked={isSelected}
-                                        onChange={() => onToggleSelect(h._id)}
-                                        aria-label={`Seleccionar ${h.titulo}`}
-                                    />
-                                    <div className="enfermedad-card-icon">
-                                        <Icon size={20} />
-                                    </div>
-                                    <h3>{h.titulo}</h3>
-                                </div>
-                                <span className={`enfermedad-gravedad-badge tipo-${tipoInfo.class}`}>
-                                    {tipoInfo.label}
+                            {/* Encabezado */}
+                            <div className="hist-card__head">
+                                <input
+                                    type="checkbox"
+                                    className="hist-check"
+                                    checked={isSelected}
+                                    onChange={() => onToggleSelect(h._id)}
+                                    aria-label={`Seleccionar ${h.titulo}`}
+                                />
+                                <span className="hist-card__icon">
+                                    <Icon size={16} />
                                 </span>
+                                <h3 className="hist-card__title" title={h.titulo}>{h.titulo}</h3>
+                                <span className="hist-card__tag">{tipo.label}</span>
                             </div>
 
-                            <div className="enfermedad-card-body">
-                                <div className="enfermedad-meta">
-                                    <div className="enfermedad-meta-item">
-                                        <div className="enfermedad-meta-icon"><CalendarDays size={16} /></div>
-                                        <div className="enfermedad-meta-text">
-                                            <span className="enfermedad-meta-label">Fecha</span>
-                                            <p>{formatDate(h.fecha?.toString() || "")}</p>
-                                        </div>
-                                    </div>
+                            {/* Datos */}
+                            <div className="hist-card__meta">
+                                <span className="hist-chip">
+                                    <CalendarDays size={13} />
+                                    {formatDate(h.fecha?.toString() || "")}
+                                </span>
 
-                                    {h.veterinario && (
-                                        <div className="enfermedad-meta-item">
-                                            <div className="enfermedad-meta-icon"><User size={16} /></div>
-                                            <div className="enfermedad-meta-text">
-                                                <span className="enfermedad-meta-label">Veterinario</span>
-                                                <p>{h.veterinario}</p>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {h.costo && h.costo > 0 ? (
-                                        <div className="enfermedad-meta-item">
-                                            <div className="enfermedad-meta-icon"><DollarSign size={16} /></div>
-                                            <div className="enfermedad-meta-text">
-                                                <span className="enfermedad-meta-label">Costo</span>
-                                                <p>${h.costo.toLocaleString("es-AR")}</p>
-                                            </div>
-                                        </div>
-                                    ) : null}
-                                </div>
-
-                                {h.descripcion && (
-                                    <div className="enfermedad-notes">
-                                        <div className="enfermedad-note">
-                                            <div className="enfermedad-note-label"><FileText size={14} /> Descripción</div>
-                                            <p>{h.descripcion}</p>
-                                        </div>
-                                    </div>
+                                {h.veterinario && (
+                                    <span className="hist-chip">
+                                        <User size={13} />
+                                        {h.veterinario}
+                                    </span>
                                 )}
+
+                                
+                                {h.clinica && (
+                                    <span className="hist-chip">
+                                        <MapPinHouse size={13} />
+                                        {h.clinica}
+                                    </span>
+                                )}
+
+
+                                {h.costo ? (
+                                    <span className="hist-chip hist-chip--price">
+                                        ${h.costo.toLocaleString("es-AR")}
+                                    </span>
+                                ) : null}
                             </div>
 
-                            <div className="enfermedad-card-footer">
-                                <button
-                                    className="enfermedad-btn-action enfermedad-btn-view"
-                                    onClick={() => setViewing(h)}
-                                    type="button"
-                                    title="Ver detalles"
-                                >
-                                    <Eye size={16} /> Ver
-                                </button>
+                            {h.descripcion && <p className="hist-card__desc">{h.descripcion}</p>}
 
-                                <button
-                                    className="enfermedad-btn-action enfermedad-btn-edit"
-                                    onClick={() => onEdit(h)}
-                                    type="button"
-                                >
-                                    <Pencil size={16} /> Editar
-                                </button>
-
-                                {confirmId === h._id ? (
-                                    <div className="enfermedad-confirm">
+                            {/* Acciones */}
+                            <div className={`hist-actions ${confirming ? "is-confirming" : ""}`}>
+                                {confirming ? (
+                                    <div className="hist-confirm">
                                         <span>¿Eliminar?</span>
                                         <button
-                                            className="enfermedad-btn-action enfermedad-btn-danger"
+                                            type="button"
+                                            className="hist-confirm-yes"
                                             onClick={() => { onDelete(h._id); setConfirmId(null); }}
                                         >
                                             Sí
                                         </button>
                                         <button
-                                            className="enfermedad-btn-action enfermedad-btn-cancel"
+                                            type="button"
+                                            className="hist-confirm-no"
                                             onClick={() => setConfirmId(null)}
                                         >
                                             No
                                         </button>
                                     </div>
                                 ) : (
-                                    <button
-                                        className="enfermedad-btn-action enfermedad-btn-delete"
-                                        onClick={() => setConfirmId(h._id)}
-                                        type="button"
-                                    >
-                                        <Trash2 size={16} /> Eliminar
-                                    </button>
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="hist-btn hist-btn--view"
+                                            onClick={() => setViewing(h)}
+                                            title="Ver detalle"
+                                            aria-label="Ver detalle"
+                                        >
+                                            <Eye size={16} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="hist-btn hist-btn--edit"
+                                            onClick={() => onEdit(h)}
+                                            title="Editar"
+                                            aria-label="Editar"
+                                        >
+                                            <Pencil size={16} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="hist-btn hist-btn--delete"
+                                            onClick={() => setConfirmId(h._id)}
+                                            title="Eliminar"
+                                            aria-label="Eliminar"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </>
                                 )}
                             </div>
-                        </div>
+                        </article>
                     );
                 })}
             </div>
 
+            {/* Modal de detalle */}
             <AnimatePresence>
-                {viewing && (
+                {viewing && viewingInfo && (
                     <motion.div
                         className="enfermedad-modal-overlay"
                         initial={{ opacity: 0 }}
@@ -175,74 +183,61 @@ export const HistorialRow = ({
                         onClick={() => setViewing(null)}
                     >
                         <motion.div
-                            className="enfermedad-modal-content"
-                            initial={{ scale: 0.8, opacity: 0 }}
+                            className={`enfermedad-modal-content hist-tone-${viewingInfo.key}`}
+                            initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.8, opacity: 0 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className="enfermedad-modal-header">
-                                <div className={`enfermedad-modal-icon enfermedad-card--${getTipoInfo(viewing.tipo).class}`}>
-                                    {(() => {
-                                        const ViewIcon = getTipoInfo(viewing.tipo).icon;
-                                        return <ViewIcon size={22} />;
-                                    })()}
+                                <div className="enfermedad-modal-icon hist-modal-icon">
+                                    <viewingInfo.icon size={22} />
                                 </div>
                                 <div>
                                     <h3>{viewing.titulo}</h3>
-                                    <h5>
-                                        {getTipoInfo(viewing.tipo).label} • {formatDate(viewing.fecha?.toString() || "")}
-                                    </h5>
+                                    <h5>{viewingInfo.label} • {formatDate(viewing.fecha?.toString() || "")}</h5>
                                 </div>
                                 <button
                                     type="button"
                                     className="enfermedad-modal-close"
                                     onClick={() => setViewing(null)}
+                                    aria-label="Cerrar"
                                 >
                                     <X size={22} />
                                 </button>
                             </div>
 
                             <div className="enfermedad-modal-body">
-                                <div className="enfermedad-meta" style={{ marginBottom: 16 }}>
+                                <dl className="hist-detail">
                                     {viewing.veterinario && (
-                                        <div className="enfermedad-meta-item">
-                                            <div className="enfermedad-meta-icon"><User size={16} /></div>
-                                            <div className="enfermedad-meta-text">
-                                                <span className="enfermedad-meta-label">Veterinario</span>
-                                                <p>{viewing.veterinario}</p>
-                                            </div>
+                                        <div className="hist-detail__row">
+                                            <dt><User size={14} /> Veterinario</dt>
+                                            <dd>{viewing.veterinario}</dd>
                                         </div>
                                     )}
                                     {viewing.clinica && (
-                                        <div className="enfermedad-meta-item">
-                                            <div className="enfermedad-meta-icon"><MapPin size={16} /></div>
-                                            <div className="enfermedad-meta-text">
-                                                <span className="enfermedad-meta-label">Clínica</span>
-                                                <p>{viewing.clinica}</p>
-                                            </div>
+                                        <div className="hist-detail__row">
+                                            <dt><MapPin size={14} /> Clínica</dt>
+                                            <dd>{viewing.clinica}</dd>
                                         </div>
                                     )}
                                     {viewing.costo ? (
-                                        <div className="enfermedad-meta-item">
-                                            <div className="enfermedad-meta-icon"><DollarSign size={16} /></div>
-                                            <div className="enfermedad-meta-text">
-                                                <span className="enfermedad-meta-label">Costo</span>
-                                                <p>${viewing.costo.toLocaleString("es-AR")}</p>
-                                            </div>
+                                        <div className="hist-detail__row">
+                                            <dt><DollarSign size={14} /> Costo</dt>
+                                            <dd>${viewing.costo.toLocaleString("es-AR")}</dd>
                                         </div>
                                     ) : null}
-                                </div>
+                                </dl>
 
                                 {viewing.descripcion && (
-                                    <div className="enfermedad-note">
-                                        <div className="enfermedad-note-label"><FileText size={14} /> Descripción</div>
+                                    <div className="hist-detail__desc">
+                                        <span className="hist-detail__label"><FileText size={14} /> Descripción</span>
                                         <p>{viewing.descripcion}</p>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="enfermedad-modal-actions" style={{ padding: "0 20px 20px" }}>
+                            <div className="hist-modal-footer">
                                 <button
                                     type="button"
                                     className="enfermedad-btn enfermedad-btn-secondary"
